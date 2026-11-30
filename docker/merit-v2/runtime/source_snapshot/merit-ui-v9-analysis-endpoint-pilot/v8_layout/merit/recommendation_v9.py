@@ -274,9 +274,8 @@ def _section(f: dict, ctx: dict, params: dict | None, why: str, same_as: str | N
                  + ("; rows outside the chosen classes have an empty class" if labelled < f["eligible"] else ""))
     dl = (f"<button type='button' class='v9-rec-dl' data-analysis='{_e(ctx['aid'])}' data-endpoint='{f['key']}' "
           "style='font:inherit;font-size:.8rem;font-weight:700;padding:4px 12px;border-radius:10px;border:1px solid rgba(13,110,110,.4);"
-          f"background:rgba(13,110,110,.08);color:#0d6e6e;cursor:pointer'>Download the {_e(f['label'])} matrix (CSV, classes in force)</button>"
-          "<span style='font-size:.74rem;color:#51656a;margin-left:6px'>" + _e(f"Sample ID, position, subject ID, class in force and factor string, "
-          f"then the features as deposited: {rows_note}. Built from the deposit files when you click, with your class choice and sample edits.") + "</span>")
+          f"background:rgba(13,110,110,.08);color:#0d6e6e;cursor:pointer'>Download derived assessment (ZIP)</button>"
+          "<span style='font-size:.74rem;color:#51656a;margin-left:6px'>Derived scores, counts and numerical settings only; original measurements, deposited labels and identifiers are excluded.</span>")
     return (head + "".join(f"<p style='margin:0 0 6px'>{x}</p>" for x in P)
             + (f"<div style='margin:0 0 8px'><b style='font-size:.8rem'>Notes</b>{notes}</div>" if notes else "") + f"<div>{dl}</div>")
 
@@ -311,7 +310,7 @@ def recommendation_html(study_id: str, params: dict | None = None, overrides: di
         sec2 = (f"<h5 class='v9-rec-h'>2. untarg_data</h5>"
                 + _section(f2, ctx, params, "The untargeted feature table deposited for the same analysis.", same)
                 if "untarg_data" in valid else "<h5 class='v9-rec-h'>2. untarg_data</h5><p style='margin:0'>No untargeted (untarg_data) matrix for this analysis.</p>")
-        head = f"<b>{_e(aid)}</b>: download " + (f"{_e(dict(pe.SOURCES)[t1])}" if t1 else "") + (" and untarg_data" if "untarg_data" in valid else "")
+        head = f"<b>{_e(aid)}</b>: inspect " + (f"{_e(dict(pe.SOURCES)[t1])}" if t1 else "") + (" and untarg_data" if "untarg_data" in valid else "")
         cards.append(f"<details class='v9-rec-card'{' open' if i == 0 else ''}><summary>{head}</summary><div class='v9-rec-body'>{sec1}{sec2}</div></details>")
     css = ("<style>.v9-rec-sum{cursor:pointer}.v9-rec{margin:0 0 16px;padding:12px 14px;border:1px solid rgba(13,110,110,.25);border-radius:14px;background:rgba(13,110,110,.04)}"
            ".v9-rec-card{margin:6px 0;border:1px solid rgba(19,35,39,.12);border-radius:10px;background:#fff}.v9-rec-card>summary{cursor:pointer;padding:7px 10px;font-size:.88rem}"
@@ -328,7 +327,7 @@ def recommendation_html(study_id: str, params: dict | None = None, overrides: di
               "if(el.name&&!el.disabled&&(el.type!=='checkbox'||el.checked))add(el.name,el.value);});}"
               f"add('study_id','{sid}');add('analysis_id',b.getAttribute('data-analysis'));add('endpoint',b.getAttribute('data-endpoint'));"
               "document.body.appendChild(f);f.submit();setTimeout(function(){f.remove();},1000);});})();</script>")
-    lead = ("For each analysis: the matrix to download (mwTab, else the datatable) and, when deposited, the untarg_data matrix, with what to "
+    lead = ("For each analysis: the suggested source to inspect (mwTab, else the datatable) and, when deposited, the untarg_data matrix, with what to "
             "expect in each. Only these matrices are described here; the readiness profile below covers every endpoint. Everything follows "
             "the classes, folds, sample edits and alert cut-offs in force.")
     # closed when a study is opened (author, 2026-11-01); kept open across Apply for the same study only (this browser tab)

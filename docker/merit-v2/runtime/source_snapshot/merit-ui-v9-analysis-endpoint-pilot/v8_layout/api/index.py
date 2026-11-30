@@ -43,7 +43,7 @@ def _default_precomputed_root() -> str:
     candidates = [
         os.path.join(os.getcwd(), "merit-cache-workbench-full-v8"),
         os.path.join(os.path.dirname(os.getcwd()), "merit-cache-workbench-full-v8"),
-        "/home/shayantan/metabolomics/ML-ready/merit-cache-workbench-full-v8",
+        "/home/shayantan/metabolomics/ML-ready/online-tool/source_snapshot/merit-cache-workbench-full-v8",
     ]
     for candidate in candidates:
         if os.path.exists(candidate):
@@ -52,6 +52,8 @@ def _default_precomputed_root() -> str:
 
 
 app = Flask(__name__)
+from merit.derived_export import install_guards
+install_guards(app)
 
 # Local reference management is optional and separate from stored study metrics.
 # Public browser deployments expose only the disabled control in their static UI.

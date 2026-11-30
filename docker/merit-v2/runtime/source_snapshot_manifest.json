@@ -257,8 +257,8 @@
     {
       "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/api/index.py",
       "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/api/index.py",
-      "source_sha256": "c0c72c86b80cf084bb82d7530afc62bec53e53edf26c1482392b7d3c1654c372",
-      "bundled_sha256": "c0c72c86b80cf084bb82d7530afc62bec53e53edf26c1482392b7d3c1654c372",
+      "source_sha256": "f0ef6fbab00c34ee88b422570d4af5b5bb989ba9d488212a69dd47cfead1cceb",
+      "bundled_sha256": "eca7d09ab9431ae38b63ab1cedbeb69bcf3587394d4e2ae045f3b21d6a054c71",
       "absolute_path_relocations": 1
     },
     {
@@ -313,8 +313,8 @@
     {
       "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/bulk_profile_ui.py",
       "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/bulk_profile_ui.py",
-      "source_sha256": "8e82e75cc214940d72e4bab2385924a4ec3907f8ef43cb598aec694e56bd205b",
-      "bundled_sha256": "8e82e75cc214940d72e4bab2385924a4ec3907f8ef43cb598aec694e56bd205b",
+      "source_sha256": "d3f52dfeacbd195a71003390c6b3af923667420736476e1b2c6b6588b8646be3",
+      "bundled_sha256": "d3f52dfeacbd195a71003390c6b3af923667420736476e1b2c6b6588b8646be3",
       "absolute_path_relocations": 0
     },
     {
@@ -414,6 +414,13 @@
       "source_sha256": "ab77d4a32bb90ffb9478139f81ed3f232582e595ed16b422bd49fcf183116312",
       "bundled_sha256": "ab77d4a32bb90ffb9478139f81ed3f232582e595ed16b422bd49fcf183116312",
       "absolute_path_relocations": 0
+    },
+    {
+      "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/derived_export.py",
+      "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/derived_export.py",
+      "source_sha256": "5d0f4637f99d05ef8c571d26e85784d6b4cb0228819a55c83dd9ccdbb033b0b9",
+      "bundled_sha256": "9f76592f0c1a2e952cc11552143fea6a2697c3aa8e35485ae6b86803e0722f0e",
+      "absolute_path_relocations": 1
     },
     {
       "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/feature_names.py",
@@ -831,8 +838,8 @@
     {
       "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/pilot_analysis_endpoint.py",
       "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/pilot_analysis_endpoint.py",
-      "source_sha256": "75cf675fcdaf8a5cb523aebf9d83d0d7ca7f9247b5060e1b4103c498c6ef9ca4",
-      "bundled_sha256": "081804cc7708ae54fb33856e3a19d89ab46a0455418a6ace162ed95eeed06e9c",
+      "source_sha256": "96ddf6d5d1d6919694e3609b5cd08e7c857b341d69a2e712523102bb1b68d3e1",
+      "bundled_sha256": "1b8b6432c3868edb630d5a48a7aaa492416f75fe78fd2e8e1313be020e07a7c4",
       "absolute_path_relocations": 2
     },
     {
@@ -860,7 +867,7 @@
       "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/readiness_v9.py",
       "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/readiness_v9.py",
       "source_sha256": "69e6c5baa059344cc0774a689b451bcdace955a90f3ef470ba7ed9e59e83c40b",
-      "bundled_sha256": "69e6c5baa059344cc0774a689b451bcdace955a90f3ef470ba7ed9e59e83c40b",
+      "bundled_sha256": "ba164f87b93ec2e79a4c197013c1e7f1721905ab871c91c4c611268b2e45a7a1",
       "absolute_path_relocations": 1
     },
     {
@@ -873,8 +880,8 @@
     {
       "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/recommendation_v9.py",
       "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/recommendation_v9.py",
-      "source_sha256": "fc82310ba5f92dfc3b1e47077cd9f853bb967ff95b248dd383388d96caa808aa",
-      "bundled_sha256": "fc82310ba5f92dfc3b1e47077cd9f853bb967ff95b248dd383388d96caa808aa",
+      "source_sha256": "d374c8b51d1d094e4c2055b701f90a5893b26c914e8ddade97eb15db40e468d8",
+      "bundled_sha256": "d374c8b51d1d094e4c2055b701f90a5893b26c914e8ddade97eb15db40e468d8",
       "absolute_path_relocations": 0
     },
     {
@@ -943,8 +950,8 @@
     {
       "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/ui.py",
       "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/ui.py",
-      "source_sha256": "dcbf15d4a1ba950f31ddbe734eb483ab4038fc65362c7c36a0c08ad23426fd2c",
-      "bundled_sha256": "f760862471134e29aad37a5350719ef17e888eda4a9ac5af4d82854c7b191a09",
+      "source_sha256": "bb1898e59ea8e285c045e6dee29f915fa3cd4c4cb04ca7a4091af6052517509a",
+      "bundled_sha256": "4abd449a235e32f15abefd4373c5e06efbb1f05e65d7d09b2449a703031efb09",
       "absolute_path_relocations": 3
     },
     {
@@ -957,9 +964,9 @@
     {
       "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/v9_matrix_export.py",
       "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/v9_matrix_export.py",
-      "source_sha256": "1503c2d80fd58c8d50a7e350108a466f990d343c9721036c3954cfe7406a5c3f",
-      "bundled_sha256": "d0aa011d09575983b560c6158f1ebcb743cda88165057faa6eee80f9aaf7e0d1",
-      "absolute_path_relocations": 1
+      "source_sha256": "a980cddf4383e6c1c431627f00d00a1498ad10d1a09c724df0a08d5249253541",
+      "bundled_sha256": "a980cddf4383e6c1c431627f00d00a1498ad10d1a09c724df0a08d5249253541",
+      "absolute_path_relocations": 0
     },
     {
       "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/version.py",
@@ -980,6 +987,55 @@
       "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/workflow.py",
       "source_sha256": "2db4bfc722fcc127d6613ef5f94376a3cd0da676d721c53230f6ea66ffc22214",
       "bundled_sha256": "2db4bfc722fcc127d6613ef5f94376a3cd0da676d721c53230f6ea66ffc22214",
+      "absolute_path_relocations": 0
+    },
+    {
+      "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/MERIT-ML_User_Manual.md",
+      "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/MERIT-ML_User_Manual.md",
+      "source_sha256": "18c8a70e7d3605831d9e7f57f221c8997a396f2d00c8dd0205a0bca16bd71c50",
+      "bundled_sha256": "18c8a70e7d3605831d9e7f57f221c8997a396f2d00c8dd0205a0bca16bd71c50",
+      "absolute_path_relocations": 0
+    },
+    {
+      "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/MERIT-ML_User_Manual.pdf",
+      "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/MERIT-ML_User_Manual.pdf",
+      "source_sha256": "d59a126e12e848630ceb6704a536479e7caf6939a8ca2a04d4814992fb1e8ddc",
+      "bundled_sha256": "d59a126e12e848630ceb6704a536479e7caf6939a8ca2a04d4814992fb1e8ddc",
+      "absolute_path_relocations": 0
+    },
+    {
+      "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/SHA256SUMS.txt",
+      "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/SHA256SUMS.txt",
+      "source_sha256": "692fd1c41273e672072dc128324afab3c1f4d15e1b6fec229d2b991d00de9eb7",
+      "bundled_sha256": "692fd1c41273e672072dc128324afab3c1f4d15e1b6fec229d2b991d00de9eb7",
+      "absolute_path_relocations": 0
+    },
+    {
+      "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/assets/merit-logo-dark.svg",
+      "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/assets/merit-logo-dark.svg",
+      "source_sha256": "2d4bd865dfd5c93bcb954dd8a181f579d53e2c51d8a47ebf1a7e7e21aa4439a7",
+      "bundled_sha256": "2d4bd865dfd5c93bcb954dd8a181f579d53e2c51d8a47ebf1a7e7e21aa4439a7",
+      "absolute_path_relocations": 0
+    },
+    {
+      "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/assets/merit-logo.svg",
+      "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/assets/merit-logo.svg",
+      "source_sha256": "7552dbb9dffcbbc8cde11cefd06127e2cb098d017f64eb52a57d909084847cdf",
+      "bundled_sha256": "7552dbb9dffcbbc8cde11cefd06127e2cb098d017f64eb52a57d909084847cdf",
+      "absolute_path_relocations": 0
+    },
+    {
+      "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/coverage_manifest.json",
+      "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/coverage_manifest.json",
+      "source_sha256": "139832d14a957815623ea53b5dcfce6c42de38dfbfc25ede74d2d9290e08fef2",
+      "bundled_sha256": "139832d14a957815623ea53b5dcfce6c42de38dfbfc25ede74d2d9290e08fef2",
+      "absolute_path_relocations": 0
+    },
+    {
+      "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/index.html",
+      "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/index.html",
+      "source_sha256": "1e252b1b6ea5e7857cc60ed8ba3b3e44c98448242a0202fc6cf10603ed3aab76",
+      "bundled_sha256": "1e252b1b6ea5e7857cc60ed8ba3b3e44c98448242a0202fc6cf10603ed3aab76",
       "absolute_path_relocations": 0
     },
     {
@@ -1163,34 +1219,6 @@
       "source_sha256": "39a2d7a78db2e4de580a64b521cb54fe65cc0864be93adfd61daa3364f8d8068",
       "bundled_sha256": "58ffa3fc557841ccf14ee17e2cdef7cf97c86139e1869dc8baf243ec174c33fa",
       "absolute_path_relocations": 1
-    },
-    {
-      "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/MERIT-ML_User_Manual.md",
-      "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/MERIT-ML_User_Manual.md",
-      "source_sha256": "7c5769f88620e2e58d0a2ac8e541d9bdc65178381ee65e380af3044474d81f8b",
-      "bundled_sha256": "7c5769f88620e2e58d0a2ac8e541d9bdc65178381ee65e380af3044474d81f8b",
-      "absolute_path_relocations": 0
-    },
-    {
-      "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/MERIT-ML_User_Manual.pdf",
-      "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/MERIT-ML_User_Manual.pdf",
-      "source_sha256": "da8efe82e385d5abed56e16468a9c8010877432c67dd490ac9ac1014bdb95382",
-      "bundled_sha256": "da8efe82e385d5abed56e16468a9c8010877432c67dd490ac9ac1014bdb95382",
-      "absolute_path_relocations": 0
-    },
-    {
-      "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/coverage_manifest.json",
-      "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/coverage_manifest.json",
-      "source_sha256": "139832d14a957815623ea53b5dcfce6c42de38dfbfc25ede74d2d9290e08fef2",
-      "bundled_sha256": "139832d14a957815623ea53b5dcfce6c42de38dfbfc25ede74d2d9290e08fef2",
-      "absolute_path_relocations": 0
-    },
-    {
-      "source": "/home/shayantan/metabolomics/ML-ready/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/index.html",
-      "bundled": "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual/index.html",
-      "source_sha256": "a8f1da50edadad42dd93565e4fe903d3441b7ffa1fbd6bd54cbfdc2fe4201aa1",
-      "bundled_sha256": "a8f1da50edadad42dd93565e4fe903d3441b7ffa1fbd6bd54cbfdc2fe4201aa1",
-      "absolute_path_relocations": 0
     }
   ]
 }

@@ -91,7 +91,7 @@ def get_json(url):
     last=None
     for attempt in range(2):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'MERIT-ML-reference-update/1.0'}),timeout=120) as r:raw=r.read()
+            with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'MERIT-ML/v2 (+https://merit-ml.in; https://github.com/BiosystemEngineeringLab-IITB/merit-ml/issues)'}),timeout=120) as r:raw=r.read()
             return json.loads(raw),{'url':url,'sha256':hashlib.sha256(raw).hexdigest(),'retrieved_utc':utc(),'bytes':len(raw)}
         except Exception as e:last=e;time.sleep(attempt+1)
     raise RuntimeError(f'Repository request failed: {url}: {type(last).__name__}')
@@ -188,6 +188,7 @@ def run(ident,root=ROOT):
         update_status(p,state='running',pid=os.getpid(),runtime_sha256=code,calculation_started_at=s.get('calculation_started_at') or utc(),message='Fetching and assessing one study at a time')
         try:
             for study in plan['studies']:
+                time.sleep(1.5)
                 sid=study['study_id']
                 if sid in completed:continue
                 if runtime_digest()!=code:raise ValueError('Application code changed during calculation. Start a new run; completed records are retained.')
@@ -332,7 +333,8 @@ def install_routes(app):
     def threshold_download(ident):
         p=jobpath(ident);name=request.args.get('file','candidate.json')
         if name not in ('candidate.json','scores.json','cohort.json','status.json'):raise ValueError('Unknown provenance file')
-        return send_file(p/name,as_attachment=True,download_name=ident+'_'+name)
+        from export_policy import threshold_document
+        return Response(json.dumps(threshold_document(p,name),indent=2),mimetype='application/json',headers={'Content-Disposition':'attachment; filename="'+ident+'_derived_'+name+'"','Cache-Control':'no-store'})
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['prepare','discover','run','status','approve','restore']);p.add_argument('--id');p.add_argument('--start-date');p.add_argument('--end-date');p.add_argument('--mode',default='extend_r1');p.add_argument('--sha256');p.add_argument('--accept-partial',action='store_true');p.add_argument('--store',type=Path,default=ROOT);a=p.parse_args()

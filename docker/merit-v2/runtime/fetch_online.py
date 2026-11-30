@@ -65,7 +65,7 @@ class Fetcher:
         timeouts = 0
         for attempt in range(attempts):
             try:
-                request_headers={'User-Agent': 'MERIT-ML-online-parity-pilot/1.0', 'Accept-Encoding': 'identity'}
+                request_headers={'User-Agent': 'MERIT-ML/v2 (+https://merit-ml.in; https://github.com/BiosystemEngineeringLab-IITB/merit-ml/issues)', 'Accept-Encoding': 'identity'}
                 body=None if payload is None else json.dumps(payload).encode()
                 if body is not None: request_headers['Content-Type']='application/json'
                 req = urllib.request.Request(url, data=body, headers=request_headers)

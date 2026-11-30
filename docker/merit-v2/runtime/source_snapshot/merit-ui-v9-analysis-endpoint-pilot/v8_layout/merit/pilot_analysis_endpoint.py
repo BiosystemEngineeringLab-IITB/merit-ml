@@ -2726,7 +2726,7 @@ def _controls_box(lists: dict | None) -> str:
            "descriptions at the top of the page)",
            "Where the keyword was found (a position can count in both): " + " / ".join(places),
            "These positions are not ML-eligible: they are left out of every sample-level count and score",
-           "Every position of every analysis and endpoint: “download the full list (JSON)” beside the heading"]
+           "Every position of every analysis and endpoint: “download derived summary (ZIP)” beside the heading"]
     ex = [_control_example(kind, name, x) for kind, name in _CONTROL_NAMES for x in (lists.get(kind) or [])[:CONTROL_EXAMPLES]]
     box = "font-size:.78rem;color:#51656a;margin-top:4px"
     return ("<div class='v9-controls-box' style='display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start'>"
@@ -3019,7 +3019,7 @@ EXPORT_NOTE = ("What this page shows, block by block, with the parameters and sa
                "combined), 'structural_analysis_endpoint', the Analytical QC blocks ('analytical_*'), 'annotation_per_matrix', 'label_structure' "
                "(with the class definition in force), 'ml_task_readiness' (class separability on those classes), 'metadata_fair_per_analysis', and per matrix in 'overview_scores' a 'readiness' entry (analytical review alerts, cross-validation sample counts under the classes in force, and the summary label shown on the page; nothing combined; 'overview_scores.readiness_settings' gives the alert percentiles, folds, classes, every cut-off and the reference version they were computed with; the previous scheme's overall score, band and gates are not included). Scores run from 0 to 100 and higher is better for ML, "
                "except class separability, where higher means stronger local separation of the chosen classes (not an accuracy estimate); "
-               "informational blocks have no score. Long feature and sample lists are not included: use 'download the full list (JSON)' beside a "
+               "informational blocks have no score. Long feature and sample lists are not included: use 'download derived summary (ZIP)' beside a "
                "block heading. The remaining fields summarise the study's assessment settings.")
 
 
@@ -3588,9 +3588,9 @@ def _low_info_example(f: dict) -> str:
 def _feature_list_form(study_id: str, metric: str, params: dict | None) -> str:
     """A small link beside the heading: the full feature list of every analysis x endpoint, built when clicked, for the parameters and
     sample edits in force; nothing is stored."""
-    known = {**li.DEFAULT_PARAMS, **cr.DEFAULT_PARAMS, **ov.DEFAULT_PARAMS, **qr.DEFAULT_PARAMS}
-    p = {**known, **{k: v for k, v in (params or {}).items() if k in known}}
-    hidden = "".join(f"<input type='hidden' name='{k}' value='{float(v):g}'>" for k, v in p.items())
+    from merit.derived_export import PARAMS,CUSTOM_PARAMS
+    p = {**li.DEFAULT_PARAMS, **cr.DEFAULT_PARAMS, **ov.DEFAULT_PARAMS, **qr.DEFAULT_PARAMS, **(params or {})}
+    hidden = "".join(f"<input type='hidden' name='{_e(k)}' value='{_e(str(v))}'>" for k,v in p.items() if k in PARAMS|CUSTOM_PARAMS|{'label_classes','subjects_confirmed'})
     what = {"low_information": "flagged features with the reason", "redundancy": "redundant features and every pair above the cut-off",
             "outliers": "outlier samples with their median and the fence they cross",
             "qc_reproducibility": "detection rate and RSD of every feature across the QC injections",
@@ -3600,9 +3600,9 @@ def _feature_list_form(study_id: str, metric: str, params: dict | None) -> str:
             "onsubmit=\"this.matrix_overrides.value=(document.getElementById('matrix-overrides-field')||{}).value||'{}'\">"
             f"<input type='hidden' name='study_id' value='{_e(str(study_id or '').strip().upper())}'><input type='hidden' name='metric' value='{metric}'>"
             f"<input type='hidden' name='matrix_overrides' value='{{}}'>{hidden}"
-            f"<button type='submit' class='v9-feature-list' title='JSON with the {what}, for every analysis and endpoint; built when clicked, with the settings and sample edits in force' "
+            f"<button type='submit' class='v9-feature-list' title='Derived assessment scores and counts with current settings; original feature/sample labels and measurements are excluded' "
             "style='background:none;border:none;padding:0;color:#0d6e6e;text-decoration:underline;cursor:pointer;font:inherit'>"
-            "download the full list (JSON)</button></form>")
+            "download derived summary (ZIP)</button></form>")
 
 
 def _low_information_cell(ep: dict) -> str:
@@ -3825,7 +3825,7 @@ def _light(block: dict | None) -> dict | None:
                 ep.pop(k, None)
             if isinstance(ep.get("cv"), dict):
                 ep["cv"].pop("features", None)
-    block["full_lists"] = "not in the page; use 'download the full list (JSON)' beside the metric heading (built on request, not stored)"
+    block["full_lists"] = "not in the page; use 'download derived summary (ZIP)' beside the metric heading (built on request, not stored)"
     return block
 
 
@@ -5031,3 +5031,14 @@ def public(obj):
         for rx, sub in _PUBLIC_TEXT:
             obj = rx.sub(sub, obj)
     return obj
+
+
+# Preserve the informational table; update only its export forms and explanation.
+_derived_inputs_table_with_source_controls = derived_inputs_panel
+def derived_inputs_panel(study_id, params=None, overrides=None):
+    text = _derived_inputs_table_with_source_controls(study_id,params,overrides)
+    text = re.sub(r"<form method='post' action='/download/v9-matrix'.*?</form>",
+                  lambda m:_feature_list_form(study_id,'controls',params),text,flags=re.S)
+    text = re.sub(r"Each Download gives a ZIP for that one matrix:.*?</p>",
+                  "Downloads contain the study's derived assessment scores and counts, not source tables or deposited labels.</p>",text,flags=re.S)
+    return text

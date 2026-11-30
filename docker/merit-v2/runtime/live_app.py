@@ -227,6 +227,7 @@ class Jobs:
             atomic(home/'job_status.json',self.jobs[key])
 
     def build(self,key):
+        time.sleep(1.5)  # Courtesy pause between study jobs, including programmatic bulk requests.
         job=self.jobs[key];run=Path(job['run']);sid=job['studies'][0];digest=None
         try:
             runtime=HOME;env=ENV.copy();fetch_extra=[]
@@ -388,6 +389,9 @@ def create_app(jobs,catalog=None,inventory=None):
             text=home.read_text().replace('__MERIT_MODE__','native').replace('__MERIT_APP_SCRIPT__','')
             return text.replace('<nav class="nav" aria-label="Main navigation">','<nav class="nav" aria-label="Main navigation">'+entry())
         return '<!doctype html><html><head></head><body><h1>MERIT-ML</h1></body></html>'
+    from export_policy import install_guards
+    install_guards(app,native=True)
+
     @app.errorhandler(Unavailable)
     def unavailable(exc):
         check=exc.check;status={'not_a_workbench_id':400,'workbench_unreachable':503}.get(check.get('reason'),404)

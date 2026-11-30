@@ -8852,6 +8852,8 @@ def _result_panel(
         if _user_cuts:
             state_payload = {"alert_cutoffs_set_by_user": _user_cuts, **state_payload}
     state_payload = _pilot.drop_superseded(_pilot.public(state_payload)) if isinstance(state_payload, dict) else state_payload   # nothing internal or superseded reaches the user
+    from merit import derived_export as _derived_export
+    state_payload = _derived_export.assessment(str(summary.get('study_id') or state.get('study_id')), scoring_params, matrix_overrides, str(summary.get('study_title') or summary.get('title') or ''))
     state_json_js = json.dumps(state_payload).replace("</", "<\\/") if isinstance(state_payload, dict) else "null"
     study_label = str(summary.get("study_id", "") or state.get("study_id", "study")).strip() or "study"
     state_filename = f"{study_label.lower()}_merit_assessment.json"
@@ -8886,6 +8888,7 @@ def _result_panel(
     return (
         f"<div style='margin-top:26px'>"
         f"{pdf_header}"
+        f"{_derived_export.banner(study_label)}"
         f"{scope_note_html}"
         f"{parsing_issue_html}"
         f"<div style='display:grid;grid-template-columns:1fr;gap:18px;align-items:start'>"
@@ -9817,23 +9820,12 @@ def _ml_ready_data_zip_payload(
     matrix_overrides: dict[str, Any] | str | None = None,
     analysis_ids: Any = None,
 ) -> tuple[bytes, str]:
-    sid = str(study_id or "").strip().upper()
-    if not (sid.startswith("ST") and len(sid) == 8 and sid[2:].isdigit()):
-        raise ValueError("A valid Metabolomics Workbench study ID is required for the derived assessment-input export.")
-    embargo_message = _embargoed_study_message(sid)
-    if embargo_message:
-        raise ValueError(embargo_message)
-    overrides = _bulk_clean_matrix_overrides(matrix_overrides or {})
-    return _ml_export_build_zip(
-        [{"study_id": sid, "matrix_overrides": overrides, "analysis_ids": _ml_export_clean_analysis_ids(analysis_ids)}],
-        bulk=False,
-    )
+    from merit import derived_export as de
+    return de.archive(de.assessment(str(study_id).upper(), overrides=matrix_overrides if isinstance(matrix_overrides,dict) else {}))
 
 
 def _bulk_ml_ready_data_zip_payload(raw_session: str) -> tuple[bytes, str]:
-    session = _bulk_clean_session(raw_session)
-    _raise_if_embargoed_bulk_session(session)
-    return _ml_export_build_zip(session.get("studies", []), bulk=True)
+    raise ValueError('Bulk source-data downloads are unavailable. Export the derived bulk assessment tables instead.')
 
 
 def _bulk_report_sections(report: Any) -> list[tuple[str, list[Any]]]:
@@ -10545,6 +10537,7 @@ code{{background:rgba(19,35,39,.08);border-radius:6px;padding:1px 4px}}
     }}).join('\\n') + '\\n';
   }}
   function download(name, text, type) {{
+    alert('Use the derived assessment JSON or derived bulk tables. Source/session downloads are unavailable.'); return;
     var blob = new Blob([text], {{type: type || 'text/plain'}});
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -10983,6 +10976,7 @@ td{{vertical-align:top}}
 <script>
 window.__MERIT_BULK_DOWNLOADS = {downloads_json};
 function downloadBulk(name) {{
+  alert('Use derived bulk results. Source/session downloads are unavailable.'); return;
   var text = window.__MERIT_BULK_DOWNLOADS[name];
   if (typeof text !== 'string') return;
   var mime = name.endsWith('.json') ? 'application/json' : (name.endsWith('.txt') ? 'text/plain' : 'text/tab-separated-values');
@@ -13169,7 +13163,7 @@ window.addEventListener('afterprint', function() {{
 	  if (dl) dl.addEventListener('click', function(ev) {{
 	    ev.preventDefault();
 	    var session = readSession();
-	    var blob = new Blob([JSON.stringify(session, null, 2)], {{type:'application/json'}});
+	    var blob = new Blob([JSON.stringify({{export_policy:'merit-derived-only-2026-11-30',study_ids:Object.keys(session.studies||{{}}).filter(x=>/^ST[0-9]{{6}}$/.test(x))}}, null, 2)], {{type:'application/json'}});
 	    var a = document.createElement('a');
 	    a.href = URL.createObjectURL(blob);
 	    a.download = 'merit_bulk_session.json';

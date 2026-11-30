@@ -3,7 +3,7 @@
 Build from the repository root:
 
 ```sh
-docker build -f docker/merit-v2/Dockerfile -t merit-ml:v2-live-20261113-r17 .
+docker build -f docker/merit-v2/Dockerfile -t merit-ml:v2-live-20261130-r18 .
 ```
 
 The Dockerfile copies only this runtime and its pinned dependencies. `Dockerfile.dockerignore` excludes downloads, generated outputs and the old application. `relocate_bundle.py` verifies and rewrites captured absolute source paths inside the image.
@@ -21,6 +21,16 @@ This explicitly whitelists source files, control rules, the fixed R1 and version
 python3 scripts/package_merit_v2.py
 ```
 
-The source archive goes to `release-artifacts/`, excluded from Git. It includes only the v2 Docker runtime, requirements, Dockerfile, Compose file, README, workflow, scripts, license and release documentation. It is small relative to a Docker image, but requires an internet-connected Docker build. For offline installation of the software, distribute `docker save merit-ml:v2-live-20261113-r17 | gzip > merit-v2-image.tar.gz`; Workbench retrieval still needs the internet. Do not distribute local downloaded study data as part of this source bundle.
+The source archive goes to `release-artifacts/`, excluded from Git. It includes only the v2 Docker runtime, requirements, Dockerfile, Compose file, README, workflow, scripts, license and release documentation. It is small relative to a Docker image, but requires an internet-connected Docker build. For offline installation of the software, distribute `docker save merit-ml:v2-live-20261130-r18 | gzip > merit-v2-image.tar.gz`; Workbench retrieval still needs the internet. Do not distribute local downloaded study data as part of this source bundle.
 
-The GitHub workflow builds AMD64 and ARM64 images and publishes the distinct `v2-live-20261113-r17` tag to GHCR. It never commits generated files. Package visibility may initially be private: an organisation maintainer may need to set the GHCR package to Public. See the root README for launch commands and resource controls.
+The GitHub workflow builds AMD64 and ARM64 images and publishes the distinct `v2-live-20261130-r18` tag to GHCR. It never commits generated files. Package visibility may initially be private: an organisation maintainer may need to set the GHCR package to Public. See the root README for launch commands and resource controls.
+
+## Source terms and assessment exports
+
+MERIT-ML is independent research software; it is not affiliated with or endorsed by Metabolomics Workbench or the NIH NMDR. Source data are fetched from Workbench for local assessment. The report displays the available study licence declaration and links to the original record.
+
+Downloads contain MERIT-derived scores, counts and numerical settings, with study ID/title and separate licence/attribution notices. Source measurements, original response bodies, deposited labels/identifiers and copied metadata are excluded. Assessment ZIPs contain `assessment.json` and `LICENSE_AND_CITATION.txt`. Source-labelled sessions and bulk matrix archives are unavailable. Get original data and publication details from Workbench. The application must still receive source inputs to calculate results; local processing files and browser inspection are distinct from offered assessment downloads.
+
+The MIT software licence does not relicense third-party data or reference databases. Follow the source study terms and cite its authors/publication, accession, Metabolomics Workbench and NIH Common Fund NMDR. See [Workbench terms](https://www.metabolomicsworkbench.org/about/termsofuse.php), [data-sharing policy](https://www.metabolomicsworkbench.org/data/datasharing.php), [citation guidance](https://www.metabolomicsworkbench.org/about/howtocite.php) and [manual licence chapter](https://merit-ml.in/live/manual/#24-licences-attribution-and-independence). This policy does not provide a legal assurance or control users’ independent actions.
+
+Bulk assessment and reference updates pause between studies. Repository-scale updates can take hours or days; run one at a time and stop if the repository reports rate limiting or service errors.

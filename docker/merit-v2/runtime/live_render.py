@@ -206,7 +206,7 @@ def respond(payload):
                                        'source':'fresh MW responses','historical_results_used':False}
             return {'ok':True,'mime':'application/json','filename':f'{sid}_online_pull_ui_state.json',
                     'data_b64':base64.b64encode(json.dumps(value,ensure_ascii=False,separators=(',',':')).encode()).decode(),
-                    'isolation':{'denied_attempts':oa.DENIED,'files_read':sorted(oa.READS)}}
+                    'isolation':{'source_inputs_exported':False,'export_policy':'merit-derived-only-2026-11-30'}}
         # All styling, panel HTML and interaction JS come from the exact source
         # snapshot. This thin live-provenance strip is deliberately additional.
         if sid:
@@ -253,41 +253,10 @@ if(window.__MERIT_STATE_JSON)window.__MERIT_STATE_JSON.online_assessment={job_id
         from threshold_ui import report_note
         result=report_note(result,reference)
         data=result.encode();mime='text/html';filename=None
-    elif action=='feature-list':
-        metric=form.get('metric','')
-        if metric not in ('low_information','redundancy','outliers','qc_reproducibility','controls','annotation'):raise ValueError('Unknown metric')
-        result=pilot.public(pilot.feature_list_payload(sid,metric,params,overrides))
-        data=json.dumps(result,ensure_ascii=False,indent=1).encode();mime='application/json';filename=f'{sid}_{metric}.json'
-    elif action=='matrix':
-        from merit import v9_matrix_export
-        data,filename=v9_matrix_export.matrix_zip(sid,form.get('analysis_id',''),form.get('endpoint',''),params,overrides)
-        mime='application/zip'
-    elif action=='ml-ready-matrix':
-        from merit import v9_matrix_export
-        data,filename=v9_matrix_export.ml_ready_zip(sid,form.get('analysis_id',''),form.get('endpoint',''),params,overrides)
-        mime='application/zip'
-    elif action=='acquisition':
-        records=(pilot.acquisition_context(sid) or {}).get('records') or []
-        if not records:raise ValueError('No acquisition evidence is available')
-        output=io.StringIO(newline=''); writer=csv.DictWriter(output,fieldnames=list(records[0]),delimiter='\t',lineterminator='\n')
-        writer.writeheader();writer.writerows(records);data=output.getvalue().encode();mime='text/tab-separated-values';filename=f'{sid}_acquisition_evidence.tsv'
-    elif action=='data':
-        # The retired study-level export uses different eligibility rules. Use
-        # the current per-matrix exporter for every valid endpoint instead.
-        from merit import v9_matrix_export
-        raw=pilot._raw_study(sid);selected=ui._ml_export_clean_analysis_ids(form.get('analysis_ids',''))
-        stream=io.BytesIO()
-        with zipfile.ZipFile(stream,'w',zipfile.ZIP_STORED) as z:
-            for a in raw['analyses']:
-                if selected and a['analysis_id'] not in selected:continue
-                for src,e in a['endpoints'].items():
-                    if 'roster' not in e:continue
-                    part,name=v9_matrix_export.matrix_zip(sid,a['analysis_id'],src,params,overrides)
-                    z.writestr(name,part)
-            z.writestr('settings.json',json.dumps({'parameters':params,'sample_edits':overrides,
-                'note':'Every valid analysis × endpoint, all deposited positions and values, with current eligibility flags. No endpoint chosen or averaged.'}))
-        data=stream.getvalue();filename=f'{sid}_all_matrix_inputs.zip'
-        mime='application/zip'
+    elif action in ('feature-list','matrix','ml-ready-matrix','acquisition','data'):
+        from merit import derived_export as de
+        value=de.assessment(sid,params,overrides)
+        data,filename=de.archive(value);mime='application/zip'
     elif action=='browser':
         data=json.dumps(ui._study_browser_data_payload(str(out),form),ensure_ascii=False).encode();mime='application/json';filename=None
     elif action=='bulk-page':
@@ -299,7 +268,7 @@ if(window.__MERIT_STATE_JSON)window.__MERIT_STATE_JSON.online_assessment={job_id
         mime='application/json';filename=None
     else:raise ValueError('Unknown action')
     return {'ok':True,'mime':mime,'filename':filename,'data_b64':base64.b64encode(data).decode(),
-            'isolation':{'denied_attempts':oa.DENIED,'files_read':sorted(oa.READS)}}
+            'isolation':{'source_inputs_exported':False,'export_policy':'merit-derived-only-2026-11-30'}}
 
 
 def serve():

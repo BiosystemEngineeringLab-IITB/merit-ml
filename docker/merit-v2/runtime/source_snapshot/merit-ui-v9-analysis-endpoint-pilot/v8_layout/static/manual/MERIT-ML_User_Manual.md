@@ -2,13 +2,15 @@
 
 **Evaluating ML readiness in tabular metabolomics datasets from Metabolomics Workbench**
 
-**Updated 13 November 2026.** Use this guide to assess a public Metabolomics Workbench study, understand its results and adjust the settings for your classification task.
+**Updated 30 November 2026.** Use this guide to assess a public Metabolomics Workbench study, understand its results and adjust the settings for your classification task.
 
 MERIT-ML means *Metabolomics Evaluation of Readiness and Interoperability of Tabular Data for Machine Learning*. Open [MERIT-ML](https://merit-ml.in/) to assess a public Metabolomics Workbench study, or use the [Docker application and source code](https://github.com/BiosystemEngineeringLab-IITB/merit-ml) on your own computer. MERIT-ML is independent of Metabolomics Workbench.
 
 The guide covers every metric, the separate Structural and FAIR summaries, supporting information, all 13 numerical settings and eight custom alert cut-offs. It also explains class selection, sample and subject edits, guidance, downloads, bulk assessment and messages about computer or browser limits.
 
 For technical details of retrieval, browser execution and local storage, see [How the web tool works](https://merit-ml.in/live/manual/#22-how-the-web-tool-works).
+
+[Licences, attribution and independence](#24-licences-attribution-and-independence)
 
 ## 1. Start here
 
@@ -327,7 +329,7 @@ For each eligible position, take the median of its numeric feature values, **inc
 
 Let Q1 and Q3 be the quartiles of the position medians and IQR = Q3 − Q1. A position is flagged when its median is **below** `Q1 − a × IQR` or **above** `Q3 + a × IQR`. The multiplier a is **1.5** by default, adjustable **1.0–3.0** in steps of 0.1. Values equal to a fence are not outliers. With IQR = 0 the fences collapse; the report states this rather than assuming no outlier is possible.
 
-Score = `100 × (1 − flagged positions / positions with a numeric median)`. Higher = fewer medians outside the selected fences. Details give evaluated positions, missing medians, quartiles, IQR, fences, IDs, medians, side of fence and examples; a full list is downloadable. A repeated ID can occupy several tested positions, so an ID alone is not necessarily one unique observation. The matrix export's position field helps locate the deposited row/column.
+Score = `100 × (1 − flagged positions / positions with a numeric median)`. Higher = fewer medians outside the selected fences. Details give evaluated positions, missing medians, quartiles, IQR, fences, IDs, medians, side of fence and examples; source-labelled details are available on screen; the download contains derived summary results. A repeated ID can occupy several tested positions, so an ID alone is not necessarily one unique observation. The matrix export's position field helps locate the deposited row/column.
 
 The test concerns **sample medians only**. A biologically unusual multivariate feature profile can pass; zeros or sample-amount differences can change medians. Do not automatically discard every flagged sample or interpret 100 as no possible outlier.
 
@@ -532,33 +534,27 @@ The reference describes all assessed Workbench matrices, not experimentally matc
 
 ## 16. Downloads and provenance
 
-### 16.1 Assessment JSON
+### 16.1 Derived assessment JSON
 
-Use **Download MERIT-ML Assessment JSON** at the report top. It records current per-analysis/endpoint results, supporting counts, applied parameters, class/sample edits, subject confirmation and reference/custom cut-off information. The profile does not assign one universal readiness score. Save records when comparing tasks or settings; the on-screen page is not a publication archive.
+Use **Download MERIT-ML Assessment JSON** at the report top. It contains MERIT-calculated scores, supporting counts, analytical alerts, class-count support, numerical settings and the alert cut-offs in force. Study ID and title identify the assessed study. Analyses and matrices receive generated identifiers such as “Analysis 1” and “Matrix 2”. These are not the repository’s analysis identifiers. A selection fingerprint records whether the effective settings and edits changed without exporting the original labels or sample identifiers. There is no universal readiness score.
 
-### 16.2 Matrix with classes in force
+### 16.2 Derived assessment ZIP
 
-Data at a glance offers an endpoint-named **matrix CSV**. It has one row per ML-eligible **position**, with sample ID, the original position index (starting at 1 among matrix sample positions), subject ID, class in force, deposited factor string and one column per feature. Repeated sample IDs can therefore produce several rows. The exported subject reflects the supported effective subject handling; retain the accompanying assessment record when documenting edits.
+Assessment download controls provide a ZIP containing `assessment.json` and `LICENSE_AND_CITATION.txt`. The ZIP contains the same permitted derived results as the assessment JSON. It does not contain a modelling matrix, measurements, source responses or deposited metadata. The notice identifies the original study and links to its publication details, declared licence, Workbench terms and citation guidance. Where the retrieved summary does not report a licence, MERIT says so and links to the original record; it does not invent a licence.
 
-All eligible rows are retained, including rows **outside the selected classes**, whose class field is empty. Selecting two classes does not automatically drop every other eligible row from this export. The caption explains this; filter non-selected rows explicitly for a selected-task model. QC/blank/standard-like positions, alignment positions and explicitly excluded samples are not eligible matrix rows.
+### 16.3 Source inputs and detailed lists
 
-Numeric value cells remain as deposited; this is not imputation, scaling, normalisation, feature removal or subject aggregation. Do not feed duplicate positions or unassigned rows blindly into a model. The download name describes its matrix/classes rather than certifying it as model-ready.
+MERIT does not offer source matrix CSV/TSV files, filtered measurement matrices, full input/run archives, source-labelled feature/sample lists or copied acquisition metadata for download. Changing file format or filtering rows does not turn deposited measurements into MERIT-derived assessment results. Download controls beside individual metrics provide the derived assessment summary, not the source-labelled on-screen list. Obtain original inputs directly from the study’s Metabolomics Workbench record and follow the source terms.
 
-### 16.3 Deposited-position matrix ZIP and source inputs
+### 16.4 What is excluded
 
-The per-matrix input download can preserve every deposited position with status/eligibility and feature cells, together with a manifest. This is distinct from the eligible-row CSV. Use the export's column definitions and manifest to distinguish full-position data from modelling-subset data. Underlying source downloads preserve endpoint identities; datatable, mwTab and untarg_data are not silently merged.
+Apart from study ID/title and separate licence/attribution notices, exports exclude deposited sample, subject and analysis identifiers; feature/metabolite names; factor names and values; units; instrument and acquisition descriptions; disease/species declarations; publications and abstracts; raw response bodies; original filenames and copied metadata. Numerical settings and calculated scores/counts remain available. Bulk exports retain derived result tables and a study ID list; original edit/session contents are not exported.
 
-The browser's input/run-record downloads include the source bodies actually retained, checksums, retrieval information and omissions. A refused or interrupted body does not receive a fabricated full-file hash. A bounded metadata-only view is identified as derived, not presented as the complete raw response. A run record is not the same as the smaller assessment JSON.
+### 16.5 Reproducibility and scope
 
-### 16.4 Feature lists and other detailed downloads
+Save the assessment JSON when comparing settings. Original labels, sample edits and input files must be documented separately by the user in accordance with the source terms. A derived export does not reproduce the complete input state or provide automatic restoration of a task. The study accession, numerical settings, selection fingerprint and reference cut-offs help distinguish assessments. Obtain original data and publication details from Workbench when independently reproducing an assessment.
 
-The small **download the full list (JSON)** controls generate analysis × endpoint lists for the active inputs. Available kinds include controls, low-information/CV cautions, redundant features/pairs, outlier samples, QC reproducibility, annotation coverage/mapping, metabolite classes and repeated-name groups. Acquisition/context evidence has its own structured download. Lists show supporting reasons or categories rather than another overall score.
-
-Lists are built when requested, avoiding the need to embed every large list in the page. Building a download still needs computation and memory; it does not remove the storage needed for the current study's underlying inputs and calculations. Large exports can fail their resource check while the assessment remains valid and visible.
-
-### 16.5 Reproducibility and data handling
-
-Record the study/analysis/endpoint, retrieval date and source hashes, software and reference details, applied settings, class choice, edits, omitted checks and exported data's scope. Workbench can change deposited records; a later fresh fetch can yield a different matrix. Report whether compared results came from the same fetched inputs. Downloaded source data remain attributable to the repository and study authors; a local export does not grant permission to redistribute those inputs.
+The restriction applies to files MERIT offers to save. To calculate results, the browser must receive the repository inputs and temporarily store them locally; they remain inspectable using browser tools. MERIT cannot prevent a user from independently saving information already received by their device. Its export controls do not determine copyright status, replace source terms or grant redistribution rights.
 
 ## 17. Bulk assessment and local Docker use
 
@@ -600,7 +596,7 @@ The browser uses **Pyodide/WebAssembly** and JavaScript workers to run the asses
 
 The browser estimates the memory needed for each matrix. The estimate starts with **330 MiB** for the application and adds the expected costs of cells, input files, feature pairs and sample comparisons. A small feature-pair check helps estimate the cost when many features are correlated. The memory budget is **1 GiB**, or **0.5 GiB** when a device reports less than 4 GB memory. These are estimates, not measured universal peak-memory guarantees. Device memory can be unavailable or approximate.
 
-Input responses are streamed with a **50 MB** limit; a declared oversize response can be refused before collection, and collection stops if the streamed body crosses the limit. ZIP, CSV/text and JSON output construction also has a **50 MB** browser limit, with additional pair-list preflight checks. A small report can therefore coexist with an unavailable large download.
+Input responses are streamed with a **50 MB** limit; a declared oversize response can be refused before collection, and collection stops if the streamed body crosses the limit. Derived ZIP and JSON output construction also has a **50 MB** browser limit. A small report can therefore coexist with an unavailable large download.
 
 When a memory/file restriction applies, a prominent notice names the affected endpoint/analysis and links to the full application. **Blank does not mean absent.** The report distinguishes absent data, failed transfers, refused matrices, missing shared metadata and checks that could not be assessed. Datatable zero provenance is not guessed when the necessary mwTab evidence was unavailable.
 
@@ -694,7 +690,7 @@ Use this checklist to find each metric and its supporting information. Some rows
 
 ## 21. Getting help and keeping your results
 
-Save the assessment JSON and, where available, the run record when you want to compare results or ask for help. Include the study ID, analysis and data source, applied settings, chosen classes, sample edits and the exact error message. State whether you used the browser or Docker and which checks completed.
+Save the derived assessment JSON when you want to compare results or ask for help. Include the study ID, analysis and data source, applied settings, chosen classes, sample edits and the exact error message. State whether you used the browser or Docker and which checks completed.
 
 Workbench records can change. Keep the retrieval date and the input details in your download when you need to reproduce an assessment. The record also identifies the alert reference and the settings used, so another user can understand how you obtained the result.
 
@@ -746,7 +742,7 @@ Dependencies follow the metric definitions. The cross-validation fold count chan
 
 Users should keep the tab open until the report is ready. Closing or reloading it stops the current worker and discards the active page and in-memory Python state; computation does not continue in the background after the page closes. IndexedDB checkpoints and reusable software/reference assets can remain on the device. Their presence does not provide an automatic resume interface after reopening the site, and it does not guarantee that the current report's edits have been preserved. Recovery from a replaced worker while the page remains open is distinct from resuming a closed browser session.
 
-Starting another accepted study creates a fresh calculation worker and clears the previous study's IndexedDB file store when the new input-retrieval run begins. Cancelling terminates the current worker but does not immediately erase its saved checkpoints. To remove retained browser data explicitly, users can clear this site's data in their browser settings; this also removes saved interface preferences. Assessment downloads remain in the user's chosen download location until the user removes them. Save the assessment JSON and any required run record before leaving the page. [Keeping results and requesting help](https://merit-ml.in/live/manual/#21-getting-help-and-keeping-your-results) lists the information needed to reproduce or report a problem.
+Starting another accepted study creates a fresh calculation worker and clears the previous study's IndexedDB file store when the new input-retrieval run begins. Cancelling terminates the current worker but does not immediately erase its saved checkpoints. To remove retained browser data explicitly, users can clear this site's data in their browser settings; this also removes saved interface preferences. Assessment downloads remain in the user's chosen download location until the user removes them. Save the derived assessment JSON before leaving the page. [Keeping results and requesting help](https://merit-ml.in/live/manual/#21-getting-help-and-keeping-your-results) lists the information needed to reproduce or report a problem.
 
 ### 22.8 Latency, local execution and reproducibility
 
@@ -754,7 +750,7 @@ The first visit includes loading the Python/WebAssembly runtime, packages, code 
 
 For bulk assessment or matrices beyond browser limits, the [Docker application](https://github.com/BiosystemEngineeringLab-IITB/merit-ml) runs the shared Python calculation and report code natively on the user's computer. It retrieves inputs from the official repository endpoints and retains run files in its local data volume. Those local files can survive a container restart until the user removes the stored run data or volume. Docker does not impose the browser's WebAssembly heap or 50 MB transfer/output limits; execution still depends on the host's resources and configured task limits. [Bulk assessment and local use](https://merit-ml.in/live/manual/#17-bulk-assessment-and-local-docker-use) give instructions.
 
-Assessment exports record the applied inputs and settings. Where the browser permits the output size, the run-record ZIP includes retained repository responses, completed outputs and execution/provenance records; omitted responses and interrupted checks remain documented rather than represented as complete inputs. These records distinguish changes caused by user settings from changes in the repository or software. The [complete metric checklist](https://merit-ml.in/live/manual/#20-complete-metric-and-evidence-checklist) links each result to its definition.
+Assessment exports record the applied inputs and settings. The derived assessment ZIP contains calculated scores, counts and settings together with licence and attribution notices. It never includes retained repository responses or source-labelled execution records. Original inputs remain local processing inputs and must be obtained separately from Workbench. These records distinguish changes caused by user settings from changes in the repository or software. The [complete metric checklist](https://merit-ml.in/live/manual/#20-complete-metric-and-evidence-checklist) links each result to its definition.
 
 ### 22.9 Links to every manual section
 
@@ -806,7 +802,7 @@ Raw responses, parsed matrices and large correlation/intermediate files occupy a
 
 The completed panel shows reference studies, analyses and matrices; counts by endpoint; the newly retrieved and original-baseline matrix counts; and each metric's assessable count, median and interquartile range. Compare the candidate's extreme and low cut-offs against original R1. The calculation uses the same linear-interpolation percentile rule as R1 and retains the 2.5th, 5th, 7.5th and 10th percentiles for all four checks. Missing or unassessable scores are omitted independently for each metric, rather than assigned zero. Ties at a cut-off do not raise an alert.
 
-Download the candidate, score/provenance records and cohort manifest before approval if you want an independent check. Each records the selected dates and cohort mode, retrieval/calculation period, source/code fingerprints, counts and failures. When discovery, dates or individual calculations leave incomplete coverage, the panel explains it and requires explicit acknowledgement before approval. If any metric has no assessable score, no usable reference can be created. A reference based on very few matrices can have unstable percentiles; inspect the reported counts before deciding to use it.
+Download the derived candidate statistics, score summaries and study ID list before approval if you want an independent check. Raw summaries, source-labelled matrix identifiers and input files are excluded from these downloads. Each records the selected dates and cohort mode, retrieval/calculation period, source/code fingerprints, counts and failures. When discovery, dates or individual calculations leave incomplete coverage, the panel explains it and requires explicit acknowledgement before approval. If any metric has no assessable score, no usable reference can be created. A reference based on very few matrices can have unstable percentiles; inspect the reported counts before deciding to use it.
 
 ### 23.4 Approve, apply or restore
 
@@ -819,3 +815,17 @@ Use **Restore original R1** to return the percentile-based defaults to the origi
 ### 23.5 Command-line use
 
 The same workflow is available as `threshold_update.py` in the Docker image. From a running container named `merit-v2`, use `docker exec merit-v2 python threshold_update.py prepare --start-date YYYY-MM-DD --end-date YYYY-MM-DD --mode extend_r1`. The output includes a reference run ID. Use that ID with `docker exec merit-v2 python threshold_update.py run --id RUN_ID` to calculate, or with `status --id RUN_ID` to inspect progress. Use `--mode selected_range` when preparing a reference from only the chosen dates. The graphical review/approval page remains the recommended way to activate the result. Command-line approval requires the exact candidate SHA-256 and, when coverage is incomplete, `--accept-partial`. `docker exec merit-v2 python threshold_update.py restore` restores original R1. On Linux installations that require it, prefix Docker commands with `sudo`.
+
+## 24. Licences, attribution and independence
+
+MERIT-ML is independent research software; it is not affiliated with or endorsed by Metabolomics Workbench or the NIH Common Fund’s National Metabolomics Data Repository (NMDR).
+
+The application reads the study’s `license` and `license_url` declarations from its fetched Workbench summary and shows the available terms in the report. Missing declarations are shown as unavailable. A declared source licence is reported as supplied, rather than assigned by MERIT. Consult the original record and the [Workbench Terms of Use](https://www.metabolomicsworkbench.org/about/termsofuse.php), [Data Sharing Policy](https://www.metabolomicsworkbench.org/data/datasharing.php) and [How to Cite](https://www.metabolomicsworkbench.org/about/howtocite.php). These pages contain general wording as well as study-specific declarations; MERIT does not resolve legal ambiguities between them.
+
+Credit the original study authors, its publication and accession, Metabolomics Workbench, and the NIH Common Fund NMDR when using source data or reporting analyses. Publication details are available from the linked original study. Every assessment ZIP includes a licence and citation notice. JSON downloads include a separate source notice. MERIT’s MIT software licence does not apply to third-party study data, RefMet or other reference databases. Reference statistics describe calculated matrix properties, not ratings or certification of studies.
+
+Workbench responses are fetched directly for local assessment. Browser assessment inputs are not uploaded to MERIT’s hosted application. Docker keeps its processing inputs on the user’s computer. Neither edition offers these source inputs through its assessment download controls. User-controlled local storage, browser inspection and independently retrieved Workbench files remain subject to the source terms.
+
+Browser networking uses the browser’s own User-Agent. Native retrieval identifies MERIT and its support address. Bulk runs and threshold recalculation pause between studies; repository-scale recalculation can take hours or days and should be scheduled responsibly. Avoid concurrent rebuilds and stop if the repository responds with rate-limit or service errors. The threshold updater remains unavailable in the public browser edition.
+
+These safeguards reduce accidental redistribution through MERIT; they are not a legal assurance or a guarantee about users’ independent actions.
