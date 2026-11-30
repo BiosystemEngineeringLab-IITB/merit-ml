@@ -1,6 +1,6 @@
 {
   "release": "MERIT v2 Docker",
-  "release_version": "v2-live-20261130-r18",
+  "release_version": "v2-live-20261130-r19",
   "release_date": "2026-11-30",
   "source": "8791 live runtime; calculation sources shared with 8782 and browser",
   "study_inputs_included": false,
@@ -67,7 +67,7 @@
     "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/data/refmet_names_20260927.txt.gz": "079a305e412c62e0822cbac7cbf65dfc15a789d23fa7807d0f0339625bbddd81",
     "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/deposited_raw_files.py": "3e8b17b6f303c430059500203e6eebe165adbead8203df5855b9c7868e0d1dbe",
     "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/deposited_summaries.py": "ab77d4a32bb90ffb9478139f81ed3f232582e595ed16b422bd49fcf183116312",
-    "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/derived_export.py": "9f76592f0c1a2e952cc11552143fea6a2697c3aa8e35485ae6b86803e0722f0e",
+    "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/derived_export.py": "2f706adcf5aa310849fbf8ec6151005d9d26dd015e1ead609996abbd37e87b0b",
     "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/feature_names.py": "a0a9d00fb36bd9ce02c8aeaacd9dea3f9a72c74c5dd9847942c34570861586b4",
     "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/guided_tour.py": "b72ac4b402f4e260f395f82df7104b32d6d2e59339900fa2c3580db3eb1cf5ab",
     "source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/labels_v9.py": "1c4060d891e9dba7026ead13669c4b1bac9ec2b5f7b5a3afd17f2d7310f1312e",
@@ -189,7 +189,7 @@
     "fetch_online.py": "f0e1c386f9fb23855a78398ae4be00da0d983b4f37e1fc9c7e02b9b373651d45",
     "fast_correlation.py": "bff95380bba186100fba546283ca3c411169134cce9b0587e823519c1a1c21b0",
     "live_app.py": "c0df2e5a56ae07431b4e0cb29fdcdf9b82d70ced993d0a6d6c067aefacc6bc9b",
-    "live_render.py": "a2adaf4243b8a1827dcf8398a77cd444c626ff812058a42a9887c27e6567275c",
+    "live_render.py": "fd22284450b096f16623b89e7e5e34f53387eb50476bdd0641e1c37b348e83bf",
     "live_indexes.py": "05eb6999c20af6723febe81518a8441d8741a8b54d193f2acf3a9633c40c09aa",
     "live_validity.py": "d78a48d64b3855fbe629e9f77b21e73342fe05cef90d57ab266dcfff8e436031",
     "live_catalog.py": "394343383763783429804bdd3970e0e9d2bedd934a42fc28e932b39308e964b3",
@@ -214,7 +214,7 @@
     "metric_worker.py": "93b1ff743c58606ba521ade1c36eb94b99325362975c76c7da7e2bf9a3528b44",
     "matrix_worker.py": "0485f451d60620dbfebbfb1a9b96060368bc68e8dcd35e8bf07e2470b1040073",
     "matrix_driver.py": "e709c2f076328c3ecfd85df97b2b7469e91aa9b6e8b613b76526cec744d75502",
-    "v2_server.py": "acb819ec30b98a2d89c4ff5902a65e309494619e34e2267e7954f4a4118d0c33",
+    "v2_server.py": "d6abf66d0939f5221536eee178c0fce0ddbb98fb9a0f5f661abec1729059dc22",
     "release_safety.py": "de80957779fa3bb673c5866a3bc2f23dc4e7e3462cf04dc40990dd9ee16fa425",
     "versioned_context.py": "57ca4c409a947b8d20082575fc0ff8b2f4128b4abf7612fcdd4f6b9f34726221",
     "threshold_update.py": "ff8c77c3a2494003c9a753a893131cea921dca9aa0b188a8ad1cdf19928b02f7",
@@ -232,7 +232,7 @@
     "assets/landing.html": "9f980582245434a1232ac0babf6b515a6d26990ef707eb495e0ab12999d827a1"
   },
   "credential_scan": {
-    "files_scanned": 225,
+    "files_scanned": 226,
     "credential_findings": 0,
     "secret_values_logged": false
   }

@@ -97,7 +97,7 @@ def assessment(sid,params=None,overrides=None,title='',overview=None):
                 if alert.get('key') not in ('missingness','low_information','redundancy','outliers'):continue
                 alerts.append({'metric':alert['key'],'tier':alert.get('tier') if alert.get('tier') in ('low','extreme') else None,
                                **numeric_fields(alert,('value','cutoff','percentile','custom'))})
-            matrices.append({'matrix':'Matrix '+str(len(matrices)+1),'analysis':analysis,'endpoint':endpoint,
+            matrices.append({'matrix':'Matrix '+str(len(matrices)+1),'analysis':analysis,'endpoint':endpoint,'availability':ep.get('availability') if ep.get('availability') in ('valid','no_file','empty','invalid') else 'unavailable',
                 'scores':score_fields(ep.get('items')),'profile':numeric_fields(ep.get('profile'),PROFILE),
                 'analytical_checks_assessed':number(data.get('assessed')),'alerts':alerts,
                 'class_count_status':task.get('result') if task.get('result') in STATUSES else None,
@@ -110,7 +110,7 @@ def assessment(sid,params=None,overrides=None,title='',overview=None):
     return {'schema':'merit.derived_assessment.v1','export_policy':POLICY,'study_id':sid,'study_title':str(title or '')[:2000],
         'created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'notice':NOTICE,'independence':INDEPENDENCE,
         'source_notice':source_notice(sid),'settings':settings,'selection_fingerprint':fingerprint({'params':params or {},'edits':overrides or {}}),
-        'alert_reference':safe_reference(overview.get('readiness_settings') or {}),'study_metadata_score':number((overview.get('study_metadata') or {}).get('score')),'analyses':analyses,'matrices':matrices,
+        'alert_reference':safe_reference(overview.get('readiness_settings') or {}),'study_metadata_score':(100*number((overview.get('study_metadata') or {}).get('score')) if number((overview.get('study_metadata') or {}).get('score')) is not None else None),'analyses':analyses,'matrices':matrices,
         'scope':'Only MERIT-derived results. Generated analysis/matrix identifiers do not reproduce repository identifiers. Deposited labels, identifiers, metadata and measurements are excluded.'}
 
 def notice_text(value):
@@ -166,7 +166,7 @@ def safe_document(value):
             if a.get('metric') in ('missingness','low_information','redundancy','outliers'):
                 alerts.append({'metric':a['metric'],'tier':a.get('tier') if a.get('tier') in ('low','extreme') else None,
                                **numeric_fields(a,('value','cutoff','percentile','custom'))})
-        out['matrices'].append({'matrix':'Matrix '+str(i),'analysis':analysis,'endpoint':m['endpoint'],
+        out['matrices'].append({'matrix':'Matrix '+str(i),'analysis':analysis,'endpoint':m['endpoint'],'availability':m.get('availability') if m.get('availability') in ('valid','no_file','empty','invalid','unavailable') else 'unavailable',
             'scores':numeric_fields(m.get('scores'),SCORES),'profile':numeric_fields(m.get('profile'),PROFILE),
             'analytical_checks_assessed':number(m.get('analytical_checks_assessed')),'alerts':alerts,
             'class_count_status':m.get('class_count_status') if m.get('class_count_status') in STATUSES else None,

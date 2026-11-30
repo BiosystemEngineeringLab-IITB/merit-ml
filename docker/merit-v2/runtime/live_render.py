@@ -220,7 +220,7 @@ def respond(payload):
             strip=("<div id='online-provenance' style='padding:8px 18px;background:#eaf4f3;color:#22494b;font:13px sans-serif'>"
                    "Assessment input: Metabolomics Workbench"+(f" · retrieved {when_text}" if when_text else '')+" · "
                    f"<a href='/?study_id={sid}&amp;refresh=1'>Retrieve again</a> · "
-                   f"<a href='/api/provenance/{sid}?live_job_id={job_id}' target='_blank'>Input provenance</a></div>")
+                   f"<span>Source inputs are not included in downloads; use the derived assessment JSON.</span></div>")
             result=result.replace('<body', '<body',1)
             import re
             result=re.sub(r'(<body[^>]*>)',lambda m:m[0]+strip,result,count=1)
