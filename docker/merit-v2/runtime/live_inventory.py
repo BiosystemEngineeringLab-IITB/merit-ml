@@ -24,7 +24,7 @@ STORE = HOME / 'runs/web/public_inventory.json'
 
 
 def _get(url, timeout):
-    req = urllib.request.Request(url, headers={'User-Agent': 'MERIT-ML/v2 (+https://merit-ml.in; https://github.com/BiosystemEngineeringLab-IITB/merit-ml/issues)', 'Accept-Encoding': 'identity'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'MERIT-ML/v2 (+https://merit-ml.in; banerjeeshayantan@iitb.ac.in)', 'Accept-Encoding': 'identity'})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 

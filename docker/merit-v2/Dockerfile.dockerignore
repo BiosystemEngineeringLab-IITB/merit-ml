@@ -16,3 +16,9 @@ docker/merit-v2/runtime/runs/
 **/id_ed25519*
 **/*.pem
 **/*.key
+
+!LICENSE
+!THIRD_PARTY_LICENSES.txt
+!docs/
+docs/*
+!docs/REFERENCE_ASSETS.md

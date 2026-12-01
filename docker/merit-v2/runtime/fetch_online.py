@@ -17,7 +17,7 @@ from pathlib import Path
 
 BASE = 'https://www.metabolomicsworkbench.org'
 API = BASE + '/rest'
-FETCH_WORKERS = 8
+FETCH_WORKERS = 1
 HOME = Path(__file__).resolve().parent
 # Global references pinned to the exact files 8782 uses (assets/reference/reference_policy.json).
 PINNED = HOME / 'assets/reference'
@@ -65,7 +65,7 @@ class Fetcher:
         timeouts = 0
         for attempt in range(attempts):
             try:
-                request_headers={'User-Agent': 'MERIT-ML/v2 (+https://merit-ml.in; https://github.com/BiosystemEngineeringLab-IITB/merit-ml/issues)', 'Accept-Encoding': 'identity'}
+                request_headers={'User-Agent': 'MERIT-ML/v2 (+https://merit-ml.in; banerjeeshayantan@iitb.ac.in)', 'Accept-Encoding': 'identity'}
                 body=None if payload is None else json.dumps(payload).encode()
                 if body is not None: request_headers['Content-Type']='application/json'
                 req = urllib.request.Request(url, data=body, headers=request_headers)
@@ -165,26 +165,13 @@ def panredu_pinned(sid):
     return 'panredu_dump_20261104/<study>.tsv' in json.loads((PINNED / 'reference_policy.json').read_text()).get('files', {})
 
 
-def link_pinned_references(fetcher):
-    import os, shutil
-    policy = json.loads((PINNED / 'reference_policy.json').read_text())
-    for name in PINNED_FILES:
-        source = PINNED / name
-        digest = hashlib.sha256(source.read_bytes()).hexdigest()
-        if digest != policy['files'][name]['sha256']:
-            raise ValueError('Pinned reference modified: ' + name)
-        dest = fetcher.root / 'reference' / name
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        if not dest.exists():
-            try: os.link(source, dest)
-            except OSError: shutil.copyfile(source, dest)
-        fetcher.entries.append({'url': None, 'final_url': None, 'file': 'reference/' + name, 'http_status': None,
-                                'bytes': source.stat().st_size, 'sha256': digest, 'error': None, 'headers': {},
-                                'source_kind': 'versioned_reference_asset', 'reference_policy': 'pinned_8782',
-                                'started_utc': None, 'finished_utc': None})
-    dest = fetcher.root / 'reference/reference_policy.json'
-    dest.write_text(json.dumps(policy, indent=1))
-    fetcher.save()
+def link_pinned_references(fetcher, *, required=True):
+    """Compatibility entry point: new runs fetch the current RefMet directly.
+
+    The old function name is retained for callers, not the old pinned behaviour.
+    """
+    from live_refmet import fetch
+    return fetch(fetcher, required=required)
 
 
 def main():
@@ -201,8 +188,8 @@ def main():
     if args.append:
         if (args.run_root / 'live_registry.json').exists(): studies = json.loads((args.run_root / 'live_registry.json').read_text())
         if (f.root / 'fetch_manifest.json').exists(): f.entries = json.loads((f.root / 'fetch_manifest.json').read_text())['requests']
-    # Chemical references are the pinned files used by 8782, linked (not downloaded)
-    # so every assessment uses the same versions; no historical study result is read.
+    # Fetch current chemical references once for this assessment. Settings changes
+    # reuse that exact run copy; no historic chemical database is substituted.
     link_pinned_references(f)
     for sid in args.studies:
         if not (len(sid) == 8 and sid.startswith('ST') and sid[2:].isdigit()):

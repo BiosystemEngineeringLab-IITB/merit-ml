@@ -55,7 +55,7 @@ def main():
     from fetch_online import Fetcher,link_pinned_references,records
     from threshold_update import rows_from_record,utc
     atomic(run/'threshold_progress.json',{'stage':'fetching','study_id':sid})
-    f=Fetcher(run/'inputs',allow_partial=True);link_pinned_references(f)
+    f=Fetcher(run/'inputs',allow_partial=True);link_pinned_references(f,required=False)
     aids=f.study(sid);atomic(run/'live_registry.json',{sid:aids});f.save()
     f.require_success([f'{sid}/summary.json',f'{sid}/analysis.json'])
     ds={str(x.get('release_date') or '') for x in records(json.loads((run/'inputs'/sid/'summary.json').read_text()))}

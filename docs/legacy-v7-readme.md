@@ -1,3 +1,5 @@
+Deprecated. Use v2-live-20261201 or later. Earlier distributions can include older reference inputs and different download controls.
+
 # MERIT
 
 MERIT (MachinE learning ReadIness for Tabular metabolomics data) is a publication-first framework inspired by AIDRIN, specialized for public metabolomics repositories. It provides:

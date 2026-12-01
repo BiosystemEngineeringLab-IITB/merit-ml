@@ -1,60 +1,330 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MERIT-ML Live</title>
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><title>MERIT-ML</title>
 <style>
-  :root { --ink:#132327; --muted:#51656a; --line:rgba(19,35,39,.14); --accent:#0d6e6e; --warn:#8a5a00; --bad:#a3262a; --bg:#f6f8f7; --card:#fff; }
-  * { box-sizing:border-box }
-  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg) }
-  header { padding:18px max(16px,4vw) 10px; border-bottom:1px solid var(--line); background:var(--card) }
-  h1 { margin:0; font-size:1.25rem } h1 span { color:var(--muted); font-weight:500; font-size:.95rem }
-  main { padding:16px max(16px,4vw) 40px; display:grid; gap:14px }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px }
-  form.start { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
-  input[name=sid] { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; width:12ch; text-transform:uppercase }
-  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer }
-  button.secondary { background:#fff; color:var(--accent) } button:disabled { opacity:.5; cursor:default }
-  .muted { color:var(--muted); font-size:.88rem } .warn { color:var(--warn) } .bad { color:var(--bad) }
-  .bar { height:8px; background:rgba(19,35,39,.08); border-radius:5px; overflow:hidden; margin:8px 0 4px }
-  .bar span { display:block; height:100%; width:0; background:var(--accent); transition:width .4s }
-  ol.stages { margin:6px 0 0; padding-left:20px; font-size:.86rem; columns:2 18rem }
-  ol.stages li { color:var(--muted) } ol.stages li.done { color:var(--ink) } ol.stages li.done::after { content:" ✓"; color:var(--accent); font-weight:700 }
-  ol.stages li.now { color:var(--ink); font-weight:600 }
-  table.est { border-collapse:collapse; font-size:.86rem; margin-top:6px } table.est td, table.est th { padding:2px 10px 2px 0; text-align:left }
-  iframe { width:100%; height:85vh; border:1px solid var(--line); border-radius:12px; background:#fff }
-  [hidden] { display:none !important }
+:root{color-scheme:light;--bg:#fff;--surface:#fff;--ink:#202124;--muted:#5f6368;--line:#dadce0;--soft:#f8f9fa;--accent:#137c78;--link:#176b87;--shadow:0 1px 5px #20212418}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111518;--surface:#1b2226;--ink:#e8eaed;--muted:#aeb7bb;--line:#394247;--soft:#20282d;--accent:#69c8be;--link:#8bc7e0;--shadow:0 2px 10px #0005}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Google Sans",Arial,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column}a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+.topbar{height:58px;display:flex;align-items:center;gap:22px;padding:0 clamp(18px,4vw,58px);border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-size:17px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+.brand-mark{width:88px;height:42px;object-fit:contain;color:var(--accent);flex:none}.nav{display:flex;align-items:center;gap:20px;margin-right:auto}.nav a{color:var(--muted);font-size:13px}.nav button{color:var(--muted);border:0;background:transparent;font:inherit;font-size:13px;padding:7px 0;cursor:pointer}
+.theme-toggle{width:34px;height:34px;border:1px solid var(--line)!important;border-radius:50%;display:grid;place-items:center;background:var(--surface)!important;padding:0!important;color:var(--ink)!important}
+.page{width:min(760px,calc(100% - 36px));margin:clamp(45px,10vh,100px) auto 28px;text-align:center;flex:1}
+.hero-mark{display:block;width:min(340px,80vw);height:170px;object-fit:contain;color:var(--accent);margin:0 auto 9px}.hero-title{margin:0;font-size:clamp(30px,5vw,42px);line-height:1.1;letter-spacing:-.035em;font-weight:650}
+.tagline{margin:16px auto 34px;max-width:740px;font-size:12px;font-weight:750;letter-spacing:.09em;line-height:1.75;color:var(--muted);text-transform:uppercase}
+.search-wrap{position:relative;max-width:650px;margin:0 auto}.search-form{height:58px;display:flex;align-items:center;gap:11px;padding:0 7px 0 18px;border:1px solid var(--line);border-radius:30px;background:var(--surface);box-shadow:var(--shadow);transition:box-shadow .15s,border-color .15s}
+.search-form:focus-within,.search-form:hover{box-shadow:0 2px 10px #20212424;border-color:transparent}.search-icon{width:20px;height:20px;color:var(--muted);flex:none}.search-form input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px}.search-form input::placeholder{color:var(--muted);opacity:.9}.go{height:44px;min-width:94px;padding:0 19px;border:0;border-radius:23px;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.go:disabled{opacity:.58;cursor:wait}.engine{display:none;margin:10px 0 0;color:var(--muted);font-size:12px}.browser-mode .engine{display:block}
+.example{border:1px solid var(--line);border-radius:18px;padding:5px 11px;background:var(--surface);color:var(--muted);font:inherit;font-size:12px;cursor:pointer}.example:hover{border-color:var(--accent);color:var(--accent)}
+.latest{max-width:650px;margin:52px auto 0;text-align:left}.latest-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 11px}.latest-head h2{margin:0;font-size:14px;font-weight:650}.latest-head span,.latest-head a{font-size:12px;color:var(--muted)}
+.latest-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.latest-card{min-width:0;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s}.latest-card:hover,.latest-card:focus{outline:0;border-color:var(--accent);box-shadow:var(--shadow)}.latest-id{font-size:11px;font-weight:750;color:var(--accent);letter-spacing:.04em}.latest-title{display:-webkit-box;margin:4px 0 5px;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;line-height:1.4}.latest-meta{font-size:11px;color:var(--muted)}
+.latest-loading{color:var(--muted);font-size:12px;padding:8px 2px}.notice{max-width:650px;margin:26px auto 0;padding:13px 16px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--muted);font-size:12px;line-height:1.55}.notice strong{color:var(--ink)}.notice a{font-weight:650}.browser-notice,.native-notice{display:none}.browser-mode .browser-notice,.native-mode .native-notice,.cache-mode .native-notice{display:block}
+.workspace-link{display:none;margin:15px auto 0;color:var(--muted);font-size:12px}.native-mode .workspace-link,.cache-mode .workspace-link{display:block}
+.footer{padding:14px 20px 20px;text-align:center;color:var(--muted);font-size:11px}.footer a{margin:0 7px}
+.about[hidden]{display:none}.about{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:#0007}.about-card{position:relative;width:min(620px,100%);max-height:85vh;overflow:auto;padding:27px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);text-align:left;box-shadow:0 10px 45px #0004}.about-card h2{margin:0 35px 14px 0;font-size:20px;line-height:1.25}.about-card p{color:var(--muted);font-size:13px;line-height:1.6}.about-close{position:absolute;top:12px;right:14px;border:0;background:transparent;color:var(--muted);font-size:24px;cursor:pointer}
+.status{max-width:650px;margin:22px auto;text-align:left}.status[hidden],.assessment-ui[hidden]{display:none}.bar{height:7px;margin:12px 0;border-radius:5px;background:var(--soft);overflow:hidden}.bar span{display:block;width:0;height:100%;background:var(--accent);transition:width .3s}.stages{columns:2;margin:8px 0;padding-left:18px;color:var(--muted);font-size:11px}.stages li.done{color:var(--accent)}.report-frame{width:100%;height:85vh;margin-top:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media(max-width:600px){.brand{font-size:0!important}.brand-mark{width:56px;height:30px}.topbar{gap:10px;padding:0 14px}.brand{font-size:15px}.nav{gap:12px}.nav a{font-size:12px}.page{margin-top:54px}.tagline{font-size:10px;margin-bottom:27px}.latest{margin-top:38px}.latest-list{grid-template-columns:1fr}.search-form{height:54px}.go{height:40px;min-width:78px;padding:0 13px}.stages{columns:1}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* The assessment keeps its full report width after the compact search landing. */
+.browser-mode.report-ready .page{width:calc(100% - 32px);max-width:1600px;margin:22px auto}
+.browser-mode.report-ready .hero-mark,.browser-mode.report-ready .hero-title,.browser-mode.report-ready .tagline,.browser-mode.report-ready .latest,.browser-mode.report-ready .notice,.browser-mode.report-ready #engine,.browser-mode.report-ready #estimate,.browser-mode.report-ready #progress{display:none}
+.browser-mode.report-ready .status{margin:10px auto;font-size:12px}
+.browser-mode.report-ready .report-frame{height:calc(100vh - 90px);min-height:600px;margin-top:8px}
+.new-study{display:none}.report-ready .new-study{display:inline-flex}
+
+body.browser-mode.report-ready{overflow:hidden}
+.browser-mode.report-ready .topbar{position:relative;z-index:20}
+.browser-mode.report-ready .page{width:100%;max-width:none;margin:0;padding:0}
+.browser-mode.report-ready .search-wrap,.browser-mode.report-ready .status,.browser-mode.report-ready .footer{display:none}
+.browser-mode.report-ready .report-frame{position:fixed;top:58px;left:0;width:100vw;height:calc(100vh - 58px);height:calc(100dvh - 58px);min-height:0;margin:0;border:0;border-radius:0;z-index:10}
+
+.bulk-entry{max-width:650px;margin:28px auto;text-align:left;padding:18px;border:1px solid var(--line);border-radius:12px}.bulk-entry h2{font-size:15px;margin:0 0 8px}.bulk-entry p,.bulk-entry label{font-size:12px;color:var(--muted)}.bulk-entry fieldset{border:0;padding:0;margin:0;min-width:0}.bulk-entry textarea{display:block;width:100%;resize:vertical;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;margin:6px 0 10px}.bulk-actions{display:flex;gap:12px;align-items:center;font-size:12px}.bulk-result{padding:6px 8px;margin:5px 0;border-radius:5px;font-size:12px}.bulk-available{color:#147252;background:#e9f7ef}.bulk-invalid,.bulk-unavailable{color:#b42318;background:#fff0ee}.bulk-embargoed{color:#8a5700;background:#fff3d1}.bulk-unknown{color:#51656a;background:#edf0f2}.bulk-browser-message{display:none}.browser-mode #bulk-fields{filter:blur(2px);opacity:.5;pointer-events:none;user-select:none}.browser-mode .bulk-browser-message{display:block}.assessment-active .latest,.assessment-active .bulk-entry,.assessment-active .notice,.assessment-active .hero-mark,.assessment-active .hero-title,.assessment-active .tagline{display:none}.assessment-active .page{margin-top:24px}.report-ready .bulk-entry{display:none}.report-status{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:1000;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:var(--shadow);font-size:12px;color:var(--accent);max-width:240px}.report-status[hidden]{display:none!important}
+.est{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px}.est td,.est th{text-align:left;padding:6px 4px;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+.report-frame.loading{position:fixed;top:58px;left:0;width:100vw;height:calc(100vh - 58px);visibility:hidden}
+
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.brand-mark{width:100px;height:48px}.hero-mark{width:min(420px,85vw);height:auto;margin:0 auto 9px}
+.merit-logo-light{display:block}.merit-logo-dark{display:none}
+html[data-theme="dark"] .merit-logo-light{display:none}
+html[data-theme="dark"] .merit-logo-dark{display:block}
+.assessment-active .hero-mark.merit-logo{display:none}
+@media(max-width:600px){.brand-mark{width:72px;height:38px}}
 </style>
 </head>
-<body>
-<header><h1>MERIT-ML Live <span>· machine-learning readiness of a Metabolomics Workbench study, calculated in your browser</span></h1></header>
-<main>
-  <section class="card">
-    <form class="start" id="start">
-      <label for="sid">Study ID</label>
-      <input id="sid" name="sid" placeholder="ST000001" required autocomplete="off">
-      <button id="go" disabled>Assess study</button>
-      <span id="engine" class="muted">Loading…</span>
+<body class="browser-mode" data-mode="browser">
+<header class="topbar">
+  <a class="brand" href="./" aria-label="MERIT-ML home"><img class="brand-mark merit-logo merit-logo-light" src="merit-logo.svg" alt="MERIT-ML logo"><img class="brand-mark merit-logo merit-logo-dark" src="merit-logo-dark.svg" alt="MERIT-ML logo"></a>
+  <nav class="nav" aria-label="Main navigation"><span class="merit-threshold-entry" title="Recalculate the reference locally using public studies: Docker only"><button type="button" disabled aria-disabled="true" style="filter:blur(.55px);opacity:.5;font-weight:700">Update thresholds</button><a href="https://github.com/BiosystemEngineeringLab-IITB/merit-ml" target="_blank" rel="noopener" style="font-size:11px">Docker only</a></span><span id="report-status" class="report-status" role="status" aria-live="polite" hidden>Generating report…</span><button id="about-open" type="button">About</button><a class="merit-manual-link" href="/manual/" target="_blank" rel="noopener noreferrer" aria-label="User manual: all metrics, settings and help">User manual</a><button type="button" data-merit-cite>Cite MERIT-ML</button><a href="https://github.com/BiosystemEngineeringLab-IITB/merit-ml" target="_blank" rel="noopener noreferrer" aria-label="MERIT-ML on GitHub" title="GitHub"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.02-.7.08-.69.08-.69 1.12.08 1.71 1.16 1.71 1.16 1 .1.74 2.54 3.02 1.94.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.12-1.45 3.06-1.15 3.06-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3.01 0 4.29-2.61 5.23-5.1 5.51.4.35.75 1.03.75 2.08V22c0 .29.2.63.77.52A11.1 11.1 0 0 0 12 .9Z"/></svg></a><button class="new-study" type="button" onclick="document.body.classList.remove('report-ready','assessment-active');document.getElementById('report').hidden=true;document.getElementById('status').hidden=true;document.getElementById('sid').focus()">New study</button><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><span id="theme-symbol" aria-hidden="true">◐</span></button></nav>
+</header>
+<main class="page">
+  <img class="hero-mark merit-logo merit-logo-light" src="merit-logo.svg" alt="MERIT-ML logo"><img class="hero-mark merit-logo merit-logo-dark" src="merit-logo-dark.svg" alt="MERIT-ML logo">
+  <h1 class="hero-title visually-hidden">MERIT-ML</h1>
+  <p class="tagline">Evaluating ML readiness in tabular metabolomics datasets from Metabolomics Workbench</p>
+  <div class="search-wrap">
+    <form class="search-form" id="start" method="get" action="/">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="sid" name="study_id" type="search" placeholder="Search any Metabolomics Workbench ID" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Metabolomics Workbench study ID" required>
+      <button class="go" id="go" type="submit">Search</button>
     </form>
-    <p class="muted" style="margin:8px 0 0">The study is downloaded from Metabolomics Workbench and assessed on this computer; nothing is calculated on a server.
-      Keep this tab open while it runs. Desktop browsers with at least 4 GB of free memory work best.</p>
-  </section>
-  <section class="card" id="status" hidden>
-    <div id="statusText"></div>
-    <div id="estimate" hidden></div>
-    <div id="progress" hidden>
-      <div class="bar"><span id="barFill"></span></div>
-      <div class="muted" id="timing"></div>
-      <ol class="stages" id="stages"></ol>
-    </div>
-    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-      <button id="startCalc" hidden>Start the calculation</button>
-      <button id="cancel" class="secondary" hidden>Cancel</button>
-    </div>
-  </section>
-  <iframe id="report" title="Study report" hidden></iframe>
+    <div class="engine" id="engine" aria-live="polite">Preparing the in-browser assessment…</div>
+  </div>
+  <section class="status assessment-ui" id="status" hidden><div id="statusText" role="status" aria-live="polite"></div><div id="estimate" hidden></div><div id="progress" hidden><div class="bar"><span id="barFill"></span></div><div class="engine" id="timing"></div><ol class="stages" id="stages"></ol></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="startCalc" type="button" hidden>Start calculation</button><button class="example" id="cancel" type="button" hidden>Cancel</button></div></section>
+
+  <aside id='merit-reference-privacy' class='reference-privacy' data-notices-version='2026-12-01' style='max-width:650px;margin:16px auto;text-align:left;font-size:12px;line-height:1.5;color:var(--muted)'><strong>Privacy and reference inputs</strong><p>In the browser edition, the selected study ID may be visible to MERIT-ML hosting providers in reference-file requests. Measurement values, sample and subject identifiers, class labels, sample edits and assessment results are processed on your device and are not uploaded to MERIT-ML hosting. As with any website, hosting providers also receive standard connection information, including your IP address and browser details.</p><p>For each new online assessment, RefMet is fetched directly from Metabolomics Workbench to your device. That reference copy is reused while you adjust settings in the assessment. No RefMet database is bundled with the current application or fetched from MERIT-ML hosting. Temporary local files support calculation and checkpoint recovery. RefMet-dependent annotation and identifier results can change when RefMet is updated; the analytical alerts and class-count requirement do not depend on RefMet.</p><p>Pan-ReDU-derived acquisition evidence is a separate third-party reference input, not a MERIT-hosted study measurement matrix. Pan-ReDU and the originating repositories are credited, and their applicable terms remain in force. This evidence does not enter analytical alerts or class-count support. <a href='https://redu.gnps2.org/' target='_blank' rel='noopener noreferrer'>Pan-ReDU</a> · <a href='https://doi.org/10.1038/s41467-025-60067-y' target='_blank' rel='noopener noreferrer'>Pan-ReDU publication</a></p></aside>
+  <p style="max-width:650px;margin:8px auto;text-align:left"><button id="clear-study-storage" type="button" class="example">Clear stored study data</button></p>
+  <section class="latest" aria-labelledby="latest-title"><div class="latest-head"><h2 id="latest-title">Latest studies from Metabolomics Workbench</h2><a href="https://www.metabolomicsworkbench.org/data/browse.php" target="_blank" rel="noopener noreferrer">Browse all studies ↗</a></div><div class="latest-list" id="latest-list" aria-live="polite"><div class="latest-loading">Loading recently released studies…</div></div></section>
+<section class="bulk-entry" aria-labelledby="bulk-title"><h2 id="bulk-title">Bulk MERIT-ML analyses</h2><p>Enter IDs one at a time or paste a list separated by spaces, commas or new lines. Duplicates are removed. Up to 500 distinct entries. Bulk results use default settings and deposited labels.</p><fieldset id="bulk-fields"><label for="bulk-ids">Metabolomics Workbench study IDs</label><textarea id="bulk-ids" rows="3" placeholder="ST000001, ST000096&#10;ST001393"></textarea><div class="bulk-actions"><button class="example" id="bulk-check" type="button">Check study IDs</button><span id="bulk-count" role="status"></span></div><div id="bulk-review" aria-live="polite"></div><form id="bulk-entry-form" method="post" action="/bulk/run"><input type="hidden" name="bulk_session" id="bulk-entry-session"><button class="go" id="bulk-launch" type="submit" disabled>Run available studies</button></form></fieldset><p class="bulk-browser-message">Bulk analyses use the <a href="https://github.com/BiosystemEngineeringLab-IITB/merit-ml" target="_blank" rel="noopener">Docker application</a>. The browser edition assesses one study at a time.</p></section>
+  <aside class="notice browser-notice"><strong>Browser version:</strong> one study at a time. Large untargeted feature matrices may exceed available browser memory and be left unassessed. For bulk analyses or larger studies, use the free <a href="https://github.com/BiosystemEngineeringLab-IITB/merit-ml" target="_blank" rel="noopener noreferrer">Docker application <span aria-hidden="true">↗</span></a>.</aside>
+  <p class="workspace-link" id="cache-latest-note" hidden>Recent studies open in the browser assessment; this reference explorer retains its frozen cohort.</p><aside class="notice native-notice"><strong>For bulk analyses or larger studies,</strong> use the freely available <a href="https://github.com/BiosystemEngineeringLab-IITB/merit-ml" target="_blank" rel="noopener noreferrer">Docker application <span aria-hidden="true">↗</span></a>.</aside>
+
+  <iframe class="report-frame assessment-ui" id="report" title="MERIT-ML assessment report" hidden></iframe>
 </main>
+<footer class='merit-global-footer' data-notices-version='2026-12-01' style='max-width:960px;margin:24px auto;padding:12px;font:12px/1.6 sans-serif;color:inherit'><p>Independent research software. Not affiliated with or endorsed by Metabolomics Workbench or the NIH National Metabolomics Data Repository.</p><p>In the browser edition, the selected study ID may be visible to MERIT-ML hosting providers in reference-file requests. Measurement values, sample and subject identifiers, class labels, sample edits and assessment results are processed on your device and are not uploaded to MERIT-ML hosting. As with any website, hosting providers also receive standard connection information, including your IP address and browser details.</p><p>Each study keeps the licence declared by Metabolomics Workbench. Provided as is, without warranty. Not for clinical or diagnostic use.</p><p><a href='https://www.metabolomicsworkbench.org/about/termsofuse.php' target='_blank' rel='noopener noreferrer'>Workbench terms</a> · <a href='https://www.metabolomicsworkbench.org/data/datasharing.php' target='_blank' rel='noopener noreferrer'>Data sharing policy</a> · <a href='https://www.metabolomicsworkbench.org/about/howtocite.php' target='_blank' rel='noopener noreferrer'>Workbench citation guidance</a> · <button type='button' data-merit-cite>Cite MERIT-ML</button> · <a href='/live/terms/'>Disclaimer and terms</a> · <a href='/live/privacy/'>Privacy</a> · <a href='/live/licences/'>Licences and notices</a> · <a href='/live/contact/'>Report an issue</a></p><p>MERIT-ML software: MIT License. Copyright (c) 2026 Biosystem Engineering Lab, IIT Bombay. Study data and third-party reference data keep their own terms.</p></footer><script>(function(){if(window.__meritNoticeControls)return;window.__meritNoticeControls=true;const n={"citation": "Banerjee, S.; Wangikar, P. P. MERIT-ML: A Machine-Learning-Readiness Framework for Tabular Public Metabolomics Data. ChemRxiv 2026. https://doi.org/10.26434/chemrxiv.15004429/v2", "bibtex": "@article{banerjee2026meritml,\n  author  = {Banerjee, Shayantan and Wangikar, Pramod P.},\n  title   = {{MERIT-ML}: A Machine-Learning-Readiness Framework for Tabular Public Metabolomics Data},\n  journal = {ChemRxiv},\n  year    = {2026},\n  doi     = {10.26434/chemrxiv.15004429/v2},\n  url     = {https://doi.org/10.26434/chemrxiv.15004429/v2}\n}", "doi": "https://doi.org/10.26434/chemrxiv.15004429/v2", "download": "This file contains MERIT-ML's derived assessment results for {ST}, the study ID and title, the settings used, and licence and citation notices. It does not contain measurements, sample or subject identifiers, feature names or deposited metadata. If you share it, keep the notices with it and cite the original study and MERIT-ML.\n\n[Cancel] [Download]"};
+function cite(){const d=document.createElement('dialog');d.style.cssText='max-width:650px;width:90%;padding:24px;border:1px solid #8a999f;border-radius:12px;background:var(--panel,#fff);color:var(--ink,#132327)';
+const h=document.createElement('h2');h.textContent='How to cite';d.append(h);const p=document.createElement('p');p.textContent='The study: cite its Study ID, Project ID and DOI where available, its associated publications and Metabolomics Workbench.';d.append(p);
+const q=document.createElement('p');q.textContent=n.citation;d.append(q);function b(text,fn){let x=document.createElement('button');x.type='button';x.textContent=text;x.style.margin='5px';x.onclick=fn;d.append(x);}
+async function copy(text){try{await navigator.clipboard.writeText(text);}catch{const t=document.createElement('textarea');t.value=text;d.append(t);t.select();document.execCommand('copy');t.remove();}}
+b('Copy citation',()=>copy(n.citation));b('Copy BibTeX',()=>copy(n.bibtex));const a=document.createElement('a');a.href=n.doi;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open DOI';d.append(a);b('Close',()=>{d.close();d.remove();});d.addEventListener('cancel',()=>d.remove());document.body.append(d);d.showModal();}
+document.addEventListener('click',e=>{const c=e.target.closest?.('[data-merit-cite]');if(c){e.preventDefault();e.stopImmediatePropagation();cite();return;}const button=e.target.closest?.('button,a');const st=window.__MERIT_STATE_JSON?.study_id;if(!st||!button||!/download/i.test(button.textContent)||String(button.getAttribute('href')||'').includes('/manual/'))return;
+let seen=false;try{seen=sessionStorage.getItem('merit_download_notice')==='1';}catch{seen=window.__meritDownloadNotice;}if(seen)return;
+if(!confirm(n.download.replace('{ST}',st).replace(/\n\n\[Cancel\] \[Download\]$/,''))){e.preventDefault();e.stopImmediatePropagation();return;}try{sessionStorage.setItem('merit_download_notice','1');}catch{window.__meritDownloadNotice=true;}
+},true);})();</script>
+<div class="about" id="about" hidden role="dialog" aria-modal="true" aria-labelledby="about-title"><section class="about-card"><button class="about-close" id="about-close" type="button" aria-label="Close About">×</button><h2 id="about-title">About MERIT-ML</h2><p>MERIT-ML (Metabolomics Evaluation of Readiness and Interoperability of Tabular Data for Machine Learning) assesses publicly deposited metabolomics matrices for supervised machine-learning use. It reports matrix properties, class-count support under selected labels, and analytical review alerts; it does not certify predictive performance or biological validity.</p><p>MERIT-ML was developed as part of an academic research project at the Centre for Digital Health, Indian Institute of Technology Bombay. The work was prepared by Shayantan Banerjee under the supervision of Prof. Pramod P. Wangikar, Department of Chemical Engineering and Centre for Digital Health, IIT Bombay.</p><p> MERIT-ML is independent of and not endorsed by Metabolomics Workbench. Original data and metadata remain attributable to their source repository and study authors.</p><p><strong>Preprint:</strong> Shayantan Banerjee, Pramod P. Wangikar. <em>MERIT-ML: A Machine-Learning-Readiness Framework for Tabular Public Metabolomics Data.</em> ChemRxiv. 10 June 2026.</p><p><a href="https://doi.org/10.26434/chemrxiv.15004429/v2" target="_blank" rel="noopener noreferrer">Read the publication</a> · <a href="https://github.com/BiosystemEngineeringLab-IITB/merit-ml" target="_blank" rel="noopener noreferrer">Source code on GitHub</a></p></section></div>
+<script>
+(function(){
+  var root=document.documentElement,key='merit-ml-theme';
+  function setTheme(value){root.dataset.theme=value;try{localStorage.setItem(key,value)}catch(e){}var b=document.getElementById('theme-toggle');if(b)b.setAttribute('aria-label',value==='dark'?'Switch to light theme':'Switch to dark theme');var s=document.getElementById('theme-symbol');if(s)s.textContent=value==='dark'?'☼':'◐';var f=document.getElementById('report');try{if(f&&f.contentDocument)f.contentDocument.documentElement.dataset.theme=value}catch(e){}}
+  var saved='light';try{saved=localStorage.getItem(key)||'light'}catch(e){}setTheme(saved);
+  document.getElementById('theme-toggle').addEventListener('click',function(){setTheme(root.dataset.theme==='dark'?'light':'dark')});
+  var frame=document.getElementById('report');if(frame)frame.addEventListener('load',function(){setTheme(root.dataset.theme||'light')});
+  var about=document.getElementById('about');document.getElementById('about-open').addEventListener('click',function(){about.hidden=false;document.getElementById('about-close').focus()});document.getElementById('about-close').addEventListener('click',function(){about.hidden=true});about.addEventListener('click',function(e){if(e.target===about)about.hidden=true});document.addEventListener('keydown',function(e){if(e.key==='Escape')about.hidden=true});
+  var mode=document.body.dataset.mode;if(mode==='browser')document.body.classList.add('browser-mode');else if(mode==='native')document.body.classList.add('native-mode');else document.body.classList.add('cache-mode');
+  if(mode==='cache')document.getElementById('cache-latest-note').hidden=false;
+  var list=document.getElementById('latest-list'),form=document.getElementById('start'),input=document.getElementById('sid');
+  function choose(id){input.value=id;input.focus();if(mode==='cache'){location.href='https://merit-ml.in/live/?study_id='+encodeURIComponent(id);return}if(!document.getElementById('go').disabled)form.requestSubmit();else{window.__meritQueuedStudy=id;document.getElementById('status').hidden=false;document.getElementById('statusText').textContent='Preparing the assessment for '+id+'…'}}
+  if(mode!=='browser')form.addEventListener('submit',function(){input.value=input.value.trim().toUpperCase();document.body.classList.add('assessment-active');document.getElementById('status').hidden=false;document.getElementById('statusText').textContent='Generating report for '+input.value+'…';document.getElementById('progress').hidden=false;document.getElementById('barFill').style.width='35%'});
+  function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function recent(attempt){return fetch('https://www.metabolomicsworkbench.org/data/DRCCStudySummary.php?AscDesc=desc&Mode=StudySummary&ResultsPerPage=12&SortBy=release_date',{mode:'cors',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(20000)}).catch(function(e){if(attempt<2)return recent(attempt+1);throw e})}
+  recent(0)
+    .then(function(r){if(!r.ok)throw Error('Workbench request failed');return r.text()})
+    .then(function(t){var doc=new DOMParser().parseFromString(t,'text/html'),rows=[];doc.querySelectorAll('tr').forEach(function(tr){var cells=tr.querySelectorAll('td');if(cells.length<7)return;var a=cells[0].querySelector('a'),id=(a?a.textContent:cells[0].textContent).trim().toUpperCase();if(!/^ST\d{6}$/.test(id))return;rows.push({id:id,title:(cells[1].textContent||'').trim(),species:(cells[2].textContent||'').trim(),date:(cells[5].textContent||'').trim()})});if(!rows.length)throw Error('No latest records found');rows=rows.slice(0,6);list.innerHTML=rows.map(function(x){return '<button class="latest-card" type="button" data-study="'+esc(x.id)+'" title="Assess '+esc(x.id)+'"><span class="latest-id">'+esc(x.id)+'</span><span class="latest-title">'+esc(x.title||'Untitled study')+'</span><span class="latest-meta">'+esc(x.date)+(x.species?' · '+esc(x.species):'')+'</span></button>'}).join('');list.querySelectorAll('[data-study]').forEach(function(b){b.addEventListener('click',function(){choose(b.dataset.study)})})})
+    .catch(function(){list.innerHTML='<div class="latest-loading">Recent study list is unavailable. <a href="https://www.metabolomicsworkbench.org/data/browse.php" target="_blank" rel="noopener noreferrer">Browse current Workbench studies ↗</a></div>'});
+})();
+</script>
 <script src="app.js"></script>
-</body>
-</html>
+<script>(function(){const fields=document.getElementById('bulk-fields');if(document.body.dataset.mode==='browser'){fields.disabled=true;return;}const input=document.getElementById('bulk-ids'),check=document.getElementById('bulk-check'),launch=document.getElementById('bulk-launch'),count=document.getElementById('bulk-count'),review=document.getElementById('bulk-review');let version=0;
+function parsed(){return [...new Set(input.value.trim().toUpperCase().split(/[\s,;|]+/).filter(Boolean))];}
+input.addEventListener('input',()=>{version++;launch.disabled=true;review.replaceChildren();count.textContent=parsed().length+' distinct entries';});
+check.addEventListener('click',async()=>{const v=++version;launch.disabled=true;check.disabled=true;count.textContent='Checking availability…';try{const r=await fetch('/api/bulk/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:input.value})});const data=await r.json();if(v!==version)return;if(!r.ok||!data.ok)throw Error(data.error||'Availability check failed');review.replaceChildren();for(const item of data.items){const p=document.createElement('div');p.className='bulk-result bulk-'+item.status;p.textContent=item.study_id+' · '+item.message;review.appendChild(p);}count.textContent=data.available.length+' available · '+data.duplicates_removed+' duplicates removed';document.getElementById('bulk-entry-session').value=JSON.stringify({schema:'merit.bulk.session.v1',studies:data.available.map(study_id=>({study_id})),input_review:data.items});launch.disabled=!data.available.length;launch.textContent='Run '+data.available.length+' available studies';}catch(e){if(v===version)count.textContent=e.message;}finally{check.disabled=false;}});
+document.getElementById('bulk-entry-form').addEventListener('submit',e=>{if(launch.disabled){e.preventDefault();return;}launch.disabled=true;launch.textContent='Starting bulk assessment…';});})();</script>
+<script id="merit-guided-tour">/* MERIT-ML guided walkthrough. Presentation only: never submit forms or change scientific inputs. */
+(() => {
+  'use strict';
+  if (window.MeritTour) return;
+  // Stable across software releases; an update must not restart a visitor's completed tour.
+  const KEY = 'merit-ml-guided-tour-v1', CHANNEL = 'merit-guided-tour', doc = document;
+  let active = null, launcher, timer, lastFocus, originalTab, originalY = 0, restorers = [], pending = false;
+  let memory = {}, savedWith = null;
+  try { memory = window.top.__meritTourPreferences || {}; } catch (_) {}
+  const visible = e => {
+    if (!e || !e.isConnected || !e.getClientRects().length) return false;
+    for (let p = e; p; p = p.parentElement) {
+      if (p.hidden || getComputedStyle(p).display === 'none' || getComputedStyle(p).visibility === 'hidden') return false;
+      if (p !== e && p.tagName === 'DETAILS' && !p.open && !p.querySelector(':scope > summary')?.contains(e)) return false;
+    }
+    const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0;
+  };
+  const q = (s, root = doc) => [...root.querySelectorAll(s)].find(visible) || null;
+  function preferences() {
+    for (const store of ['localStorage', 'sessionStorage']) {
+      try { const v = JSON.parse(window[store].getItem(KEY)); if (v && typeof v === 'object' && !Array.isArray(v)) return v; } catch (_) {}
+    }
+    return memory;
+  }
+  function save(patch) {
+    const v = {...preferences(), ...patch, updated: new Date().toISOString()}; memory = v;
+    try { window.top.__meritTourPreferences = v; } catch (_) {}
+    for (const store of ['localStorage', 'sessionStorage']) try { window[store].setItem(KEY, JSON.stringify(v)); if (!savedWith) savedWith = store; } catch (_) {}
+    return v;
+  }
+  function frame() { return doc.getElementById('report'); }
+  function context() {
+    if (doc.querySelector('.v9-rd,.v9-rec') || window.__MERIT_STATE_JSON) return 'report';
+    if (doc.querySelector('#sid') && !doc.body.classList.contains('report-ready') && !doc.body.classList.contains('assessment-active')) return 'landing';
+    return null;
+  }
+  function rootReport() { return q('.v9-rd'); }
+  function overview() {
+    const b = [...doc.querySelectorAll('.tab-btn')].find(e => visible(e) && e.textContent.trim() === 'Overview');
+    if (b && !b.classList.contains('active')) b.click();
+  }
+  function tab(name) { const b = [...doc.querySelectorAll('.tab-btn')].find(e => visible(e) && e.textContent.trim() === name); if (b) b.click(); }
+  function opened(e) { if (e && !e.open) { e.open = true; restorers.push(() => { if (e.isConnected) e.open = false; }); } return e; }
+  function revealPanel(buttonSelector, panelSelector) {
+    const r = rootReport(), b = r?.querySelector(buttonSelector), p = r?.querySelector(panelSelector);
+    if (b && p && p.hidden) { b.click(); restorers.push(() => { if (p.isConnected && !p.hidden) b.click(); }); }
+    return p;
+  }
+  function firstMore(column) {
+    const r = rootReport()?.querySelector('.v9-rd-row');
+    const c = r?.children[column]; opened(c?.querySelector('details.v9-rd-more')); return c;
+  }
+  function textElement(words) {
+    return [...doc.querySelectorAll('h2,h4,p,div')].filter(e => visible(e) && e.textContent.trim().startsWith(words) && e.textContent.length < 1800).sort((a,b)=>a.textContent.length-b.textContent.length)[0] || null;
+  }
+  const landing = [
+    {id:'welcome', title:'Welcome to MERIT-ML', target:() => q('.tagline'), body:'This short tour explains how to assess a public Metabolomics Workbench study and read the result. You can use Back, Next or Skip at any time. It does not start a calculation or change any setting.'},
+    {id:'search', title:'Start with a study accession', target:() => q('#start'), body:'Enter a Workbench study ID such as ST000001, then choose Search. MERIT retrieves the available tabular endpoints and metadata and assesses each analysis × endpoint separately. Availability of a study does not guarantee that it contains a supported quantitative matrix.'},
+    {id:'progress', title:'What happens after Search', target:() => q('#start'), body:'A progress bar names the calculation steps. Generating report follows the calculations and stays visible until the report opens. The assessment can take longer for large studies or slow repository responses. You do not need to keep this tour open.'},
+    {id:'recent', title:'Choose a recent study instead', target:() => q('.latest'), body:'Recent-study cards show the accession, title, release date and organism. Selecting an available card fills the search and starts that study when the application is ready. These cards are not a ranking of readiness. If the list is unavailable, use the study-ID search or the repository link.'},
+    {id:'resources', title:'Browser limits and the full application', target:() => q('.notice'), body:'The browser edition handles one study at a time. A resource-intensive matrix may be left unassessed with its reason while other supported matrices continue. This is not a score of zero or proof that the file is absent. The linked Docker application uses your computer for larger studies and bulk work.'},
+    {id:'bulk', title:'Bulk assessment', target:() => q('.bulk-entry'), body:'In the full application, paste study IDs, check availability, and run the available studies. Individual study reports remain interactive. The browser edition disables bulk execution and points to Docker. These are resource and workflow differences, not different meanings of the metrics.'},
+    {id:'help', title:'Methods, source code and replay', target:() => q('.nav'), body:'About explains the scope; Publication links to the methods; GitHub provides the full application. The light/dark switch changes display only. Use Take a tour to replay this guidance later. Completion and opt-out are saved in this browser for this site; they are not tied to a study.'}
+  ];
+  const report = [
+    {id:'report',title:'Read one matrix at a time',target:() => textElement('MERIT-ML Assessment Report'),body:'This report covers the study named in the heading. A matrix means one analysis read from one endpoint: datatable, mwTab or untarg_data. MERIT does not merge these into one study score or certify predictive performance. The profile states specific conditions and findings.'},
+    {id:'alignment',title:'Extra datatable rows are disclosed',target:() => textElement('Tier 1 sample alignment'),body:'When shown, this notice identifies all-zero datatable rows absent from the paired mwTab block. Rows meeting the alignment rule are excluded from measured-sample counts. Read the listed analysis, positions and identifiers before assuming two endpoints measure different numbers of samples.'},
+    {id:'sources',title:'Verify context and available sources',target:() => q('.v9-rec')?.nextElementSibling,body:'The study card gives identity, factors, class sizes, source availability, eligible samples, feature counts and source-verification links. Differing endpoint values remain visible. Recorded context and derived context are informational; neither is an overall judgement of the original study.'},
+    {id:'glance',title:'Start with Data at a glance',target:() => {const g=q('.v9-rec');opened(g);opened(g?.querySelector('.v9-rec-card'));return g?.querySelector('.v9-rec-card') || g;},body:'Open each analysis card for a plain-language explanation of its named source matrix: samples and repeated positions, feature labels, class support, missing/zero entries, other analytical findings and cautions. The narrative follows the active inputs. It describes mwTab (or datatable when mwTab is unavailable) and untarg_data separately; the profile below covers every endpoint.'},
+    {id:'profile',title:'The readiness profile has separate parts',target:rootReport,body:'The summary combines literal class-count support and analytical alerts, with the number of checks assessed. Annotation and metadata are shown separately. A typical value in one metric cannot offset a finding in another. There is no universal 0–100 readiness total and no automatic “ML-ready” certificate.'},
+    {id:'definitions',title:'More than just a score range',target:() => {const d=rootReport()?.querySelector('details');opened(d);return d;},body:'Score descriptions define the count condition, reference R1, low/extreme alerts, exact cut-offs, unavailable checks and the limits of the summary. An alert prompts review; no alert does not mean that a matrix has no problem. A high individual value has the meaning specified for that metric.'},
+    {id:'classes',title:'Choose the intended classification task',target:() => revealPanel('.v9-rd-open','.v9-rd-classes'),body:'The default class is the entire deposited factor string. The editor lets you choose readable varying factors and observed classes. Candidate counts cover eligible IDs across the study; assessment counts are calculated separately for each matrix. Picking one factor pools over the others and changes the question. Apply classes only after making a scientifically meaningful choice.'},
+    {id:'folds',title:'CV folds control the count requirement',target:() => rootReport()?.querySelector('.v9-rd-k'),body:'The CV k selector defaults to five folds. Counts are met when at least two selected classes are present and each has at least k distinct labelled ML-eligible sample IDs. This is a count condition, not a power calculation, an independence check or a guarantee of stable accuracy. CV k is different from the neighbour setting used for separability.'},
+    {id:'counts',title:'Read the actual counts and task diagnostics',target:() => firstMore(3),body:'Show more gives the smallest class and required minimum, classes, included samples, features, p/n, Class support and separability with chance level where assessed. Not met means the count condition fails; Cannot assess means the selected classes cannot be evaluated here. Separability describes local overlap, not model accuracy.'},
+    {id:'subjects',title:'Verify shared subject identifiers',target:() => q('.v9-rd-subj'),body:'Several sample IDs can belong to one subject. Deposited subject values can also be a species or group name, so verify them before confirming. When they are real repeated subjects, keep each subject on one side of training/test splits. Meeting the sample-count condition does not establish that subject-disjoint folds are feasible.'},
+    {id:'alerts',title:'An alert names a property to review',target:() => firstMore(4),body:'The four checks are Missing entries and zeros, Low-information features, Redundant features and sample-median Outliers. Show more translates scores into cell, feature or position burdens and identifies which checks could not run. Zeros are not automatically missing, correlated features do not prevent every kind of model, and a median outlier can reflect biology.'},
+    {id:'cutoffs',title:'Reference thresholds and custom alerts',target:() => revealPanel('.v9-rd-cut-open','.v9-rd-cuts'),body:'By default, extreme and low alerts use the 2.5th and 10th percentiles of fixed reference R1. The displayed absolute cut-offs differ by metric. You can choose supported percentiles or enter a custom cut-off for a check and tier. These change alert decisions, not the underlying scores. They are screening conventions, not validated failure probabilities.'},
+    {id:'coverage',title:'Assessed does not mean passed',target:() => rootReport()?.querySelector('.v9-rd-row')?.children[2],body:'4/4 checks assessed means all four could be computed. No alerts among 1/4 assessed is incomplete evidence, not four passes. The report names unavailable checks and their reasons. Browser resource restrictions, absent files and an unassessable metric are different situations; none should be read as a passing score.'},
+    {id:'reuse',title:'Annotation and metadata have their own meaning',target:() => q('.v9-rd-ind'),body:'Named-feature coverage and RefMet mapping describe interpretability, not predictive ability. External identifiers, mass/RT fields and LC-method components describe documentation for reuse. Their denominators and applicability differ. These indicators are not averaged into the readiness summary; the detailed tabs preserve their evidence.'},
+    {id:'grid',title:'Inspect every individual item',target:() => {const g=q('.v9-ovg');const b=g?.querySelector('.v9-ovg-btn');if(b && b.getAttribute('aria-pressed')!=='true'){b.click();restorers.push(()=>b.isConnected && b.click());}return g;},body:'The item grid preserves each analysis, endpoint and metric. Show numbers removes dependence on colour. Hover, tap or focus a tile for its value, supporting counts and definition; section links lead to full details. Hatched/unavailable and no-matrix states are explained in the legend. The colours are not the old readiness bands.'},
+    {id:'tools',title:'Explore settings with Help and Defaults',target:() => {const b=doc.getElementById('tool-rail-toggle');if(b?.getAttribute('aria-expanded')==='false'){b.click();restorers.push(()=>b.isConnected && b.click());}return q('.v2-tune');},body:'Show tools groups the tunable parameters and gives Help, defaults and allowed ranges. These include low-information rules, correlation and median-outlier thresholds, QC RSD acceptance, alert cut-offs, and separability settings. Apply recomputes the relevant results. Defaults restores settings; it does not validate a study or change its deposited values.'},
+    {id:'edits',title:'Inspect samples and confirm subjects carefully',target:() => {tab('Adjust Matrix Properties');return q('.v9-editor');},body:'Use as, labels, batch-like labels and subjects are separate inputs. An edit to an ID applies wherever that ID occurs; matrix-status strips and deposited evidence show the scope. Apply sample edits recalculates applicable results, and Clear all edits restores defaults. This tour has not edited, excluded or confirmed any sample.'},
+    {id:'downloads',title:'Keep evidence and review before modelling',target:() => [...doc.querySelectorAll('button')].find(e=>visible(e)&&e.textContent.includes('Download MERIT-ML Assessment JSON')),body:'The assessment JSON retains the reported evidence and settings. Matrix downloads in Data at a glance name the source and include original positions and classes in force; rows outside chosen classes can have an empty class. Review missingness, preprocessing, label meaning, other factors, subjects and batch context before modelling. Fit learned preprocessing and feature selection within training folds.'}
+  ];
+  const style = `
+  .merit-tour-launcher{font:600 12px/1.3 Arial,sans-serif!important;color:#096d69!important;background:transparent!important;border:1px solid #9abfbc!important;border-radius:18px!important;padding:7px 11px!important;cursor:pointer;white-space:nowrap}
+  .merit-tour-standalone{position:fixed;left:18px;top:16px;z-index:2100;background:#fff!important}
+  #merit-tour-root{position:fixed;inset:0;z-index:2147483000;font:15px/1.5 Arial,sans-serif;color:#183536;--tour-bg:#fff;--tour-ink:#183536;--tour-soft:#edf5f4;--tour-line:#b8cfcc;--tour-accent:#08766e;--tour-muted:#4b6867}
+  html[data-theme="dark"] #merit-tour-root{--tour-bg:#17272b;--tour-ink:#edf6f5;--tour-soft:#21383b;--tour-line:#527473;--tour-accent:#8ddfd2;--tour-muted:#bed1cf;color:var(--tour-ink)}
+  html[data-theme="dark"] .merit-tour-launcher{color:#ace4d9!important;border-color:#62928b!important;background:#18302b!important}
+  #merit-tour-root *{box-sizing:border-box}#merit-tour-root .merit-tour-shade{position:fixed;background:rgba(9,25,32,.52);pointer-events:auto}
+  #merit-tour-root .merit-tour-highlight{position:fixed;border:3px solid #25c1ae;border-radius:8px;pointer-events:none;box-shadow:0 0 0 2px #fff8}
+  #merit-tour-root .merit-tour-card{position:fixed;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;background:var(--tour-bg);color:var(--tour-ink);border:1px solid var(--tour-line);border-radius:14px;box-shadow:0 14px 60px #0006;padding:19px;text-align:left}
+  #merit-tour-root h2{font:700 20px/1.3 Arial,sans-serif;color:var(--tour-ink);margin:5px 25px 12px 0}#merit-tour-root p{font:15px/1.5 Arial,sans-serif;color:var(--tour-ink);margin:8px 0 14px}
+  #merit-tour-root button{font:600 13px/1.4 Arial,sans-serif;padding:8px 12px;border:1px solid var(--tour-line);border-radius:8px;background:var(--tour-soft);color:var(--tour-ink);cursor:pointer;min-height:36px}#merit-tour-root button:focus-visible,#merit-tour-root input:focus-visible,.merit-tour-launcher:focus-visible{outline:3px solid #21b3a1;outline-offset:3px}
+  #merit-tour-root .merit-tour-next{background:var(--tour-accent);color:var(--tour-bg)!important;border-color:var(--tour-accent)}#merit-tour-root button:disabled{opacity:.45;cursor:default}#merit-tour-root .merit-tour-close{position:absolute;right:10px;top:10px;padding:2px 10px;font-size:23px;border:0;background:transparent}
+  #merit-tour-root .merit-tour-actions{display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}#merit-tour-root .merit-tour-progress{color:var(--tour-muted);font-size:12px;padding-right:25px}
+  #merit-tour-root .merit-tour-pref{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--tour-muted);margin-top:14px;text-transform:none;letter-spacing:normal;font-weight:400}#merit-tour-root input{width:16px;height:16px;margin:2px 0 0;flex:none;accent-color:var(--tour-accent)}#merit-tour-root small{display:block;color:var(--tour-muted);font-size:11px;margin-top:7px}
+  .browser-mode.report-ready .report-frame,.browser-mode .report-frame.loading{top:var(--merit-tour-topbar-height,58px)!important;height:calc(100dvh - var(--merit-tour-topbar-height,58px))!important}
+  @media(max-width:600px){#merit-tour-root .merit-tour-card{max-height:62dvh;padding:15px}#merit-tour-root p{font-size:14px} .topbar .nav{gap:10px;flex-wrap:wrap}.topbar:has(.merit-tour-launcher){min-height:58px;height:auto}.merit-tour-launcher{font-size:11px!important;padding:6px 8px!important}}
+  `;
+  let overlay, card, shades, highlight, heading, body, counter, back, next, opt;
+  function element(tag,cls,text,parent) {const e=doc.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+  function create() {
+    overlay=element('div');overlay.id='merit-tour-root';shades=Array.from({length:4},()=>element('div','merit-tour-shade','',overlay));highlight=element('div','merit-tour-highlight','',overlay);
+    card=element('section','merit-tour-card','',overlay);card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','merit-tour-title');card.setAttribute('aria-describedby','merit-tour-description');card.tabIndex=-1;
+    const close=element('button','merit-tour-close','×',card);close.type='button';close.setAttribute('aria-label','Skip tour');close.onclick=()=>stop('skipped');
+    counter=element('div','merit-tour-progress','',card);counter.setAttribute('aria-live','polite');
+    heading=element('h2','','',card);heading.id='merit-tour-title';body=element('p','','',card);body.id='merit-tour-description';
+    const actions=element('div','merit-tour-actions','',card);back=element('button','','Back',actions);back.type='button';back.onclick=()=>go(active.index-1);
+    const skip=element('button','','Skip tour',actions);skip.type='button';skip.onclick=()=>stop('skipped');next=element('button','merit-tour-next','Next',actions);next.type='button';next.onclick=()=>active.index+1<active.steps.length?go(active.index+1):stop('completed');
+    const label=element('label','merit-tour-pref','',card);opt=element('input','','',label);opt.type='checkbox';opt.checked=!!preferences().optOut;label.appendChild(doc.createTextNode('Don’t show tours automatically'));opt.onchange=()=>save({optOut:opt.checked});
+    element('small','',savedWith==='localStorage'?'Remembered in this browser for this site. Take a tour can always replay it. Clearing site data resets this preference.':savedWith==='sessionStorage'?'Remembered for this browser session; persistent storage is unavailable. Take a tour can always replay it.':'Browser storage is unavailable: preferences last only while this page remains open. Take a tour can replay it.',card);
+    doc.body.appendChild(overlay);doc.addEventListener('keydown',keyboard,true);window.addEventListener('scroll',schedulePosition,{passive:true});window.addEventListener('resize',schedulePosition);
+  }
+  function keyboard(e) {
+    if(!active)return;
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();stop('skipped');return;}
+    if(e.key==='Tab'){const a=[...card.querySelectorAll('button,input')].filter(e=>visible(e)&&!e.disabled);const i=a.indexOf(doc.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();a.at(-1)?.focus();}else if(!e.shiftKey&&(i<0||i===a.length-1)){e.preventDefault();a[0]?.focus();}}
+  }
+  let positionFrame;
+  function schedulePosition(){if(!positionFrame)positionFrame=requestAnimationFrame(()=>{positionFrame=null;position();});}
+  function position() {
+    if(!active || !card || !active.target?.isConnected)return;
+    const r=active.target.getBoundingClientRect(),W=innerWidth,H=innerHeight,pad=5;
+    const x=Math.max(0,r.left-pad),y=Math.max(0,r.top-pad),right=Math.min(W,r.right+pad),bottom=Math.min(H,r.bottom+pad),w=Math.max(0,right-x),h=Math.max(0,bottom-y);
+    [[0,0,W,y],[0,bottom,W,Math.max(0,H-bottom)],[0,y,x,h],[right,y,Math.max(0,W-right),h]].forEach((a,i)=>Object.assign(shades[i].style,{left:a[0]+'px',top:a[1]+'px',width:a[2]+'px',height:a[3]+'px'}));
+    Object.assign(highlight.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+    const cr=card.getBoundingClientRect(),cw=cr.width,ch=cr.height;let cx,cy;
+    if(W<650){cx=(W-cw)/2;cy=H-ch-12;if(y>H*.52)cy=12;}
+    else if(W-right>cw+24){cx=right+12;cy=Math.max(12,Math.min(y,H-ch-12));}
+    else if(x>cw+24){cx=x-cw-12;cy=Math.max(12,Math.min(y,H-ch-12));}
+    else {cx=Math.min(W-cw-12,Math.max(12,W-cw-20));cy=bottom+ch+24<H?bottom+12:(y>ch+24?y-ch-12:Math.max(12,H-ch-16));}
+    Object.assign(card.style,{left:Math.max(12,cx)+'px',top:Math.max(12,cy)+'px'});
+  }
+  function restoreStep(){for(const f of restorers.reverse())try{f();}catch(_){}restorers=[];}
+  function go(index) {
+    if(!active)return;restoreStep();if(active.phase==='report')overview();active.index=index;
+    let target;try{target=active.steps[index].target();}catch(_){}
+    if(!target || !target.isConnected){active.steps.splice(index,1);if(!active.steps.length)return stop('completed');return go(Math.min(index,active.steps.length-1));}
+    active.target=target;const step=active.steps[index];heading.textContent=step.title;body.textContent=step.body;counter.textContent=(active.phase==='landing'?'Search-page tour':'Report tour')+' · '+(index+1)+' of '+active.steps.length;
+    overlay.dataset.phase=active.phase;overlay.dataset.step=step.id;back.disabled=index===0;next.textContent=index===active.steps.length-1?'Finish tour':'Next';card.scrollTop=0;
+    const r=target.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-30)target.scrollIntoView({block:r.height>innerHeight*.6?'start':'center',behavior:'instant'});
+    position();card.focus({preventScroll:true});schedulePosition();
+  }
+  function stop(result='skipped') {
+    if(!active)return;save({[active.phase]:result});restoreStep();active=null;overlay?.remove();overlay=null;doc.removeEventListener('keydown',keyboard,true);window.removeEventListener('scroll',schedulePosition);window.removeEventListener('resize',schedulePosition);
+    if(originalTab?.isConnected&&!originalTab.classList.contains('active'))originalTab.click();window.scrollTo({top:originalY,behavior:'instant'});
+    if(lastFocus?.isConnected&&visible(lastFocus))lastFocus.focus({preventScroll:true});
+    try{doc.dispatchEvent(new CustomEvent('merit:tour-closed'));}catch(_){}
+  }
+  function start(phase=context(),manual=false) {
+    if(active || pending || !['landing','report'].includes(phase))return false;
+    const pref=preferences();if(!manual&&(pref.optOut||pref[phase]))return false;
+    // A parent's landing overlay must never cover a report or coexist with its iframe tour.
+    if(phase==='report')try{if(window.parent!==window)window.parent.MeritTour?.stop('skipped');}catch(_){}
+    lastFocus=doc.activeElement;originalY=scrollY;originalTab=q('.tab-btn.active');if(phase==='report')overview();
+    let steps=(phase==='landing'?landing:report).filter(step=>{
+      // These target functions reveal presentation-only panels; test existence without running them.
+      const required={alignment:()=>!!textElement('Tier 1 sample alignment'),sources:()=>!!q('.v9-rec'),glance:()=>!!q('.v9-rec'),profile:()=>!!rootReport(),definitions:()=>!!rootReport(),classes:()=>!!rootReport()?.querySelector('.v9-rd-open'),folds:()=>!!rootReport(),counts:()=>!!rootReport()?.querySelector('.v9-rd-row'),subjects:()=>!!q('.v9-rd-subj'),alerts:()=>!!rootReport()?.querySelector('.v9-rd-row'),cutoffs:()=>!!rootReport()?.querySelector('.v9-rd-cut-open'),coverage:()=>!!rootReport()?.querySelector('.v9-rd-row'),reuse:()=>!!q('.v9-rd-ind'),grid:()=>!!q('.v9-ovg'),tools:()=>!!doc.getElementById('tool-rail-toggle'),edits:()=>[...doc.querySelectorAll('.tab-btn')].some(e=>visible(e)&&e.textContent.trim()==='Adjust Matrix Properties')};
+      return required[step.id]?required[step.id]():true;
+    });
+    if(!steps.length)return false;
+    save({[phase]:'seen'});active={phase,manual,steps,index:0};create();go(0);return true;
+  }
+  function replay(){
+    if(active)return;
+    const f=frame();if(doc.body.classList.contains('report-ready')&&f&&!f.hidden){try{if(f.contentWindow.MeritTour)return f.contentWindow.MeritTour.start('report',true);}catch(_){}return;}
+    start(context(),true);
+  }
+  function installLauncher(){
+    if(launcher||window.parent!==window)return;
+    launcher=element('button','merit-tour-launcher','Take a tour');launcher.type='button';launcher.id='merit-tour-launcher';launcher.title='Replay guidance or change the automatic-tour preference';launcher.onclick=replay;
+    const nav=doc.querySelector('nav.nav');if(nav)nav.insertBefore(launcher,nav.firstChild);else{launcher.classList.add('merit-tour-standalone');doc.body.appendChild(launcher);}
+  }
+  function assessAuto(){
+    if(active){if(active.phase==='landing'&&context()!=='landing')stop('skipped');return;}
+    const phase=context();if(!phase)return;const p=preferences();if(p.optOut||p[phase])return;
+    if(doc.querySelector('.about:not([hidden]),#merit-about-modal:not([hidden])')||doc.querySelector('.merit-analytics-consent:not([hidden])'))return;
+    if(phase==='report'&&window.parent!==window){try{const f=window.frameElement;if(!f||f.hidden||f.classList.contains('loading')||!window.parent.document.body.classList.contains('report-ready'))return;}catch(_){return;}}
+    if(phase==='landing'&&q('#sid')?.value.trim())return;
+    start(phase,false);
+  }
+  const api={start,replay,stop,preferences:()=>({...preferences()}),get active(){return active?{phase:active.phase,index:active.index,step:active.steps[active.index]?.id,count:active.steps.length}:null;},version:1};
+  Object.defineProperty(window,'MeritTour',{value:api,writable:false});
+  function init(){
+    const s=element('style');s.id='merit-tour-style';s.textContent=style;doc.head.appendChild(s);installLauncher();
+    doc.addEventListener('submit',()=>{if(active)stop('skipped');},true);
+    window.addEventListener('storage',e=>{if(e.key===KEY&&active&&!active.manual&&preferences().optOut)stop('skipped');});
+    // Observe only the parent/host state changes, never every content-node mutation in a large report.
+    const mo=new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(assessAuto,250);});mo.observe(doc.body,{attributes:true,attributeFilter:['class']});
+    if(window.parent!==window)try{mo.observe(window.parent.document.body,{attributes:true,attributeFilter:['class']});}catch(_){}
+    doc.addEventListener('click',()=>{if(!active){clearTimeout(timer);timer=setTimeout(assessAuto,350);}},true);
+    // A wrapped phone navigation bar must not overlap the report iframe.
+    const bar=doc.querySelector('.topbar');
+    if(bar && frame() && typeof ResizeObserver!=='undefined'){
+      const size=new ResizeObserver(()=>doc.documentElement.style.setProperty('--merit-tour-topbar-height',bar.getBoundingClientRect().height+'px'));
+      size.observe(bar);window.addEventListener('pagehide',()=>size.disconnect(),{once:true});
+    }
+    timer=setTimeout(assessAuto,650);
+    window.addEventListener('pagehide',()=>{clearTimeout(timer);mo.disconnect();},{once:true});
+  }
+  if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+</body></html>

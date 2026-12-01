@@ -39,7 +39,19 @@ async function downloadInput(url,path,scope={}) {
     hash_scope:complete?'complete response body':'received bytes only; response incomplete',error,resource_refusal:refusal,
     ...scope};
   const full=HOME+'/runs/browser/'+currentJob+'/inputs/'+path;
-  if(!error&&!refusal){const blob=new Blob(parts);await storeFiles([{path:full,blob,size:blob.size,stamp:Date.now()}]);return {entry,blob};}
+  if(!error&&!refusal){
+    let blob=new Blob(parts);
+    if(path==='reference/refmet_all.json'){
+      try{
+      const value=JSON.parse(await blob.text()),rows=Array.isArray(value)?value:Object.values(value);
+      blob=new Blob([JSON.stringify(rows.map(x=>typeof x==='string'?x:String(x.name||'')))]);
+      const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');
+      if(!rows.length||rows.some(x=>typeof x!=='object'||!String(x.name||'').trim()))throw Error('Unexpected RefMet name record schema');
+      entry.retained_view='RefMet name-only lookup; not the raw response body';entry.retained_sha256=digest;entry.retained_bytes=blob.size;
+      }catch(e){entry.error='Current RefMet reference unavailable: '+e.message;return {entry,blob:null};}
+    }
+    await storeFiles([{path:full,blob,size:blob.size,stamp:Date.now()}]);return {entry,blob};
+  }
   if(mw&&refusal&&!error&&complete){
     // Not a raw response: a separately declared metadata-only view, with the raw hash above.
     const blob=new Blob(meta);entry.metadata_only_view=true;
@@ -73,15 +85,26 @@ json.dumps(_aids)`));
     const result=await downloadInput(url,path,scope);entries.push(result.entry);
     if(result.entry.resource_refusal&&scope.endpoint)refused.push({...scope,transfer_limit:true,bytes:result.entry.declared_response_bytes||result.entry.bytes,reason:result.entry.resource_refusal,positions:0,features:0});
   }
-  await restoreRun(py,run);write(run+'/live_registry.json',new TextEncoder().encode(JSON.stringify({[sid]:aids})));
+  write(run+'/live_registry.json',new TextEncoder().encode(JSON.stringify({[sid]:aids})));
   write(run+'/public_catalog.json',new TextEncoder().encode(py.runPython("json.dumps([{'study_id':sid,'analysis_type':''} for sid in (__import__('browser_runtime')._INVENTORY.studies if __import__('browser_runtime')._INVENTORY else {})])")));
   write(run+'/inputs/fetch_manifest.json',new TextEncoder().encode(JSON.stringify({schema:'merit.online.fetch.v1',requests:entries})));
   write(run+'/browser_transfer_limits.json',new TextEncoder().encode(JSON.stringify(refused)));
-  // Global/versioned reference inputs are identical to the native fetcher's policy.
+  // Download current chemical references directly to this device, once per assessment.
+  // The run copy is retained for checkpoint recovery so settings do not mix versions.
+  for(const [url,path] of [
+    [api+'/refmet/all/','reference/refmet_all.json'],
+    [api+'/refmet/all_ids','reference/refmet_all_ids.json'],
+    ['https://www.metabolomicsworkbench.org/databases/refmet/refmet_download.php','reference/refmet_download.csv']]){
+    say('status',{text:'Downloading current RefMet from Metabolomics Workbench: '+path.split('/').pop()});
+    const result=await downloadInput(url,path);entries.push(result.entry);
+  }
+  await restoreRun(py,run);
+  write(run+'/inputs/fetch_manifest.json',new TextEncoder().encode(JSON.stringify({schema:'merit.online.fetch.v1',requests:entries})));
   py.runPython(`from pathlib import Path
-from fetch_online import Fetcher,link_pinned_references
+from fetch_online import Fetcher
+from live_refmet import finish
 _f=Fetcher(Path(${JSON.stringify(run)})/'inputs',allow_partial=True)
-_f.entries=json.loads((_f.root/'fetch_manifest.json').read_text())['requests'];link_pinned_references(_f)`);
+_f.entries=json.loads((_f.root/'fetch_manifest.json').read_text())['requests'];finish(_f)`);
   py.runPython(`from fetch_online import panredu_pinned
 if not panredu_pinned(${JSON.stringify(sid)}):
  from live_references import fetch_panredu

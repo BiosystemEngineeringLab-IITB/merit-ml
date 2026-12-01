@@ -1,9 +1,11 @@
 # MERIT v2 native live Docker distribution, 2026-11-05.
 FROM python:3.10.12-slim-bullseye@sha256:9e114b417be57d1c2b5ebb9770e415a9356f923c54d24827000378f625148363
 LABEL org.opencontainers.image.title="MERIT-ML v2 live" \
-      org.opencontainers.image.version="v2-live-20261130-r19" \
+      org.opencontainers.image.version="v2-live-20261201-r20" \
       org.opencontainers.image.source="https://github.com/BiosystemEngineeringLab-IITB/merit-ml" \
-      org.opencontainers.image.description="Native live Workbench assessment; per-matrix resource isolation; no cohort result cache"
+      org.opencontainers.image.description="MERIT-ML: local assessment of public Metabolomics Workbench studies. Study data are processed locally and keep their own licences." \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.documentation="https://merit-ml.in/live/manual/"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
     MERIT_PROJECT_GUARD_ROOT=/app MERIT_MATRIX_REUSE_MB=256
@@ -12,6 +14,8 @@ COPY docker/merit-v2/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt \
     && useradd --uid 10001 --create-home merit
 COPY --chown=merit:merit docker/merit-v2/runtime /app
+COPY LICENSE THIRD_PARTY_LICENSES.txt /app/
+COPY docs/REFERENCE_ASSETS.md /app/docs/REFERENCE_ASSETS.md
 RUN python relocate_bundle.py \
     && python -c "import numpy, scipy, sklearn, pandas, flask" \
     && python threshold_tests.py \

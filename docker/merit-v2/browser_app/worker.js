@@ -5,6 +5,7 @@
 //   {cmd:'render', payload}              a page or a download (live_render.respond, unchanged)
 // Large files are kept in the browser's Cache Storage (versioned URLs), so a second visit downloads almost nothing.
 const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.29.5/full/';
+importScripts('network_policy.js');
 importScripts(PYODIDE + 'pyodide.js');
 importScripts('checkpoints.js','downloads.js');
 const HOME = '/home/shayantan/metabolomics/ML-ready/online-tool';
@@ -41,7 +42,7 @@ async function init(config) {
   say('status', {text: 'Loading the MERIT-ML code'});
   write('/tmp/code.zip', await cached(cfg.code));
   py.runPython("import zipfile; zipfile.ZipFile('/tmp/code.zip').extractall('/')");
-  say('status', {text: 'Loading the reference tables (RefMet)'});
+  say('status', {text: 'Loading the assessment reference index'});
   for (const f of cfg.reference_files) {
     const b = await cached(cfg.reference + f);
     if (!b) throw Error('Reference file not available: ' + f);
@@ -97,7 +98,7 @@ self.onmessage = async ev => {
       return say('task-result',{id:m.id,tasks,result,heap_bytes:py._module.HEAP8.byteLength});
     }
     if (m.cmd === 'export') {                  // the whole run folder (inputs, results, audit) as a ZIP, for provenance and checks
-      const b64 = br.export_b64(m.run);           // JSON {ok, data_b64} or {ok:false, error} above the size limit
+      const b64 = br.export_b64(JSON.stringify(m.assessment||{}));           // JSON {ok, data_b64} or {ok:false, error} above the size limit
       return say('exported', {id: m.id, data_b64: b64});
     }
     if (m.cmd === 'render') {
@@ -126,7 +127,7 @@ json.dumps(live_catalog.payload(_rows if any('title' in r for r in _rows) else l
       return say('catalog-result',{id:m.id,result:JSON.parse(ans)});
     }
   } catch (e) {
-    const full = String(e && e.message || e);
+    const full = e?.stack || e?.message || (e && typeof e==='object' ? JSON.stringify({name:e.name,errno:e.errno,code:e.code,message:String(e)}) : String(e));
     const lines = full.trim().split('\n').filter(x => x.trim());
     say('error', {cmd: m.cmd, id: m.id, text: (lines[lines.length - 1] || 'unknown error').slice(0, 400), details: full.slice(-4000)});
   }

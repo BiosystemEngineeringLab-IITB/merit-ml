@@ -41,7 +41,7 @@ def atomic(path,value):
 def code_version():
     """Digest of everything that defines a calculation besides the study inputs: code snapshot, service code, references, R1."""
     h=hashlib.sha256()
-    calculation=('live_disease.py','fetch_online.py','online_assess.py','fast_correlation.py','online_evidence.py','mwtab_input.py','live_references.py','live_validity.py',
+    calculation=('live_refmet.py','live_disease.py','fetch_online.py','online_assess.py','fast_correlation.py','online_evidence.py','mwtab_input.py','live_references.py','live_validity.py',
                  'live_indexes.py','live_design_context.py','live_study_summary.py','execution_state.py','versioned_context.py')
     for p in [HOME/'source_snapshot_manifest.json',HOME/'assets/reference/reference_policy.json',HOME/'assets/reference/study_reference_manifest.json',HOME/'assets/alert_reference_R1.json',
               *(HOME/n for n in calculation)]:
@@ -55,6 +55,9 @@ def input_digest(run,sid,code):
     for p in sorted((root/sid).rglob('*')):
         if p.is_file():h.update(str(p.relative_to(root)).encode()+b'\0'+hashlib.sha256(p.read_bytes()).digest())
     h.update((Path(run)/'live_registry.json').read_bytes())
+    # RefMet content changes must invalidate result reuse even when study bytes match.
+    for p in sorted((root/'reference').glob('refmet_*')):
+        if p.is_file():h.update(p.name.encode()+b'\0'+hashlib.sha256(p.read_bytes()).digest())
     return h.hexdigest()
 
 

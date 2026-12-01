@@ -19,6 +19,7 @@ async function boot() {
   startWorker();
   $('start').onsubmit = e => { e.preventDefault(); begin($('sid').value.trim().toUpperCase()); };
   $('cancel').onclick = cancel;
+  document.querySelector('.new-study')?.addEventListener('click',()=>{reportSequence++;if(reportWait){reportWait.resolve();reportWait=null;}$('report-status').hidden=true;});
   $('startCalc').onclick = compute;
   const q = new URLSearchParams(location.search).get('study_id');
   if (q) $('sid').value = q;
@@ -37,7 +38,7 @@ function onMessage(ev) {
   const m = ev.data;
   if (m.type === 'status') { show(m.text); if (!job) $('engine').textContent = m.text; }
   if (m.type === 'ready') { $('go').disabled = !!job&&!finished; $('engine').textContent = 'Ready';if(readyWaiter){readyWaiter();readyWaiter=null;return;}
-    if(!autoStarted&&new URLSearchParams(location.search).get('study_id')){autoStarted=true;$('start').requestSubmit();} }
+    if(!autoStarted&&(window.__meritQueuedStudy||new URLSearchParams(location.search).get('study_id'))){autoStarted=true;if(window.__meritQueuedStudy){$('sid').value=window.__meritQueuedStudy;delete window.__meritQueuedStudy;}$('start').requestSubmit();} }
   if (m.type === 'gate') return gate(m.check);
   if (m.type === 'estimate') return estimate(m);
   if (m.type === 'stage') return stage(m.record);
@@ -56,14 +57,15 @@ function onMessage(ev) {
 function show(text, cls = '') { $('status').hidden = false; $('statusText').className = cls; $('statusText').textContent = text; }
 
 function begin(id) {
-  if (!id) return;
+  if (!/^ST\d{6}$/.test(id)) {show('Enter a public study ID such as ST000001.','warn');return;}
+  if(reportWait){reportWait.resolve();reportWait=null;}$('report-status').hidden=true;document.body.classList.remove('report-ready');document.body.classList.add('assessment-active');window.scrollTo(0,0);show('Starting '+id+'…');
   for(const p of pending.values())p.reject(Error('Replaced by another study'));pending.clear();clearInterval(tick);
   sid = id;                       // any text goes to the public-study check, which explains an ID that is not a public Workbench study
   job = 'job-' + new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14) + '-' + Math.random().toString(16).slice(2, 10);
   done = new Set(); now = null; block = 0; est = null; run = null; finished = null; fetchedAt = null;
   $('report').hidden = true; $('estimate').hidden = true; $('progress').hidden = true; $('startCalc').hidden = true;
   $('cancel').hidden = false; $('go').disabled = true;
-  history.replaceState(null, '', '?study_id=' + id);
+  history.replaceState(null, '', '?study_id=' + encodeURIComponent(id));
   // A new study always receives a new heap; previous studies cannot accumulate in WASM memory.
   if(usedStudy){worker.terminate();readyWaiter=()=>worker.postMessage({cmd:'prepare',sid:id,job});startWorker();}
   else worker.postMessage({cmd:'prepare',sid:id,job});
@@ -129,7 +131,7 @@ function estimate(m) {
 async function compute() {
   const computingJob=job;
   $('startCalc').hidden = true; $('progress').hidden = false;
-  $('stages').innerHTML = STAGES.map(s => `<li data-k="${s[0]}">${s[1]}</li>`).join('');
+  $('stages').innerHTML = STAGES.map(s => `<li data-k="${s[0]}">${s[1]}</li>`).join('')+'<li data-k="render_report">Generating report</li>';
   t0 = performance.now(); finished = null; tick = setInterval(paint, 1000);
   try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
   show('Calculating ' + sid + ' in your browser…');
@@ -148,6 +150,7 @@ async function compute() {
       }
     }
     if(job!==computingJob)return;
+    now='render_report';$('report-status').textContent='Generating report…';$('report-status').hidden=false;show('Generating report for '+sid+'… Preparing completed results.');paint();
     if(answer.heap_bytes>(est.budget_mb*2**20*.8))await recycle();
     await computed({result:answer.result,seconds:(performance.now()-t0)/1000});
   }catch(e){if(job===computingJob)fail('The assessment could not continue: '+e.message+'. Completed checkpoints remain on this device.');}
@@ -176,7 +179,7 @@ function paint() {
   if ($('progress').hidden) return;
   if (finished !== null) {        // the run is over: full bar, the time it took, every step ticked
     $('barFill').style.width = '100%';
-    $('timing').textContent = `100% · finished in ${fmt(finished)} · ${STAGES.length} assessment steps finished; unassessed checks are listed in the report`;
+    $('timing').textContent = `100% · finished in ${fmt(finished)} · ${STAGES.length} calculation steps finished · ${done.has('render_report')?'report ready':'generating report…'}`;
   } else {
     const p = progress(), el = (performance.now() - t0) / 1000;
     const left = p > 0.15 ? el / p * (1 - p) : Math.max((est?.seconds_mid || 60) - el, 0);
@@ -192,7 +195,7 @@ async function computed(m) {
   done = new Set(STAGES.map(s => s[0])); finished = m.seconds; paint();
   const left = (m.result.not_assessed || []).length;
   show(`${sid} assessment finished in ${fmt(m.seconds)} on this device.` + (left ? ` ${left} ${left===1?'matrix is':'matrices are'} listed as not assessed; successful results are retained.` : ''), left ? 'warn' : '');
-  $('cancel').hidden = true; $('go').disabled = false;
+  $('cancel').hidden = true; $('go').disabled = true;
   await route('/workflow/run', {});
 }
 
@@ -203,13 +206,14 @@ function cancel() {
 }
 
 function fail(text, details) {
+  $('report-status').textContent=text;$('report-status').hidden=false;
   clearInterval(tick); $('cancel').hidden = true; $('go').disabled = false;
   show(text, 'bad');
   if (details) { const d = document.createElement('details'); d.innerHTML = '<summary class="muted">Technical details</summary><pre style="white-space:pre-wrap;font-size:.75rem"></pre>';
     d.querySelector('pre').textContent = details; $('statusText').appendChild(d); }
 }
 
-let lastActive=null;
+let lastActive=null,reportWait=null,reportSequence=0;
 async function render(action, form) {
   const renderingJob=job;
   lastActive=null;
@@ -228,7 +232,7 @@ async function render(action, form) {
 }
 
 // The run record (inputs, results, audit of every file read), as a ZIP in base64; used by the checks and for provenance.
-window.__meritExport = () => new Promise((resolve, reject) => { const id = nextId++; pending.set(id, {resolve, reject}); worker.postMessage({cmd: 'export', id, run}); });
+window.__meritExport = () => new Promise((resolve, reject) => { const id = nextId++; pending.set(id, {resolve, reject}); worker.postMessage({cmd: 'export', id, assessment: $('report').contentWindow?.__MERIT_STATE_JSON || {}}); });
 window.__meritState = () => ({sid, run, job, done: [...done], now, estimate: est, status: $('statusText').textContent, report: !$('report').hidden});
 
 const bytesOf = b64 => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
@@ -238,23 +242,32 @@ const DOWNLOADS = {'/download/feature-list': 'feature-list', '/download/v9-matri
 async function route(path, fields) {
   const routingJob=job;
   try {
+    if(path==='/'&&!fields.study_id){document.body.classList.remove('report-ready','assessment-active');$('report').hidden=true;$('status').hidden=true;$('sid').focus();return;}
     if (path === '/' && fields.study_id && fields.study_id.toUpperCase() !== sid) { $('sid').value = fields.study_id; return begin(fields.study_id.toUpperCase()); }
     if (path === '/workflow/run' || path === '/') {
+      now='render_report';done.delete('render_report');$('report-status').textContent='Generating report…';$('report-status').hidden=false;show('Generating report for '+sid+'… All calculation steps are complete.');paint();
       const r = await render('page', fields);
       if(job!==routingJob)return;
-      if (!r.ok) return show('The page could not be built: ' + (r.error || 'unknown error').split('\n').filter(x => x.trim()).pop(), 'bad');
+      if (!r.ok) {$('go').disabled=false;$('report-status').textContent='Report generation failed; please try again.';return show('The page could not be built: ' + (r.error || 'unknown error').split('\n').filter(x => x.trim()).pop(), 'bad');}
       const html = new TextDecoder().decode(bytesOf(r.data_b64));
-      $('report').srcdoc = bridge(notice(html)); $('report').hidden = false;
+      if(reportWait){reportWait.resolve();reportWait=null;}
+      const token='report-'+(++reportSequence),frame=$('report');
+      const ready=new Promise((resolve,reject)=>{const timer=setTimeout(()=>{reportWait=null;reject(Error('Report display timed out; completed calculations are retained'));},120000);reportWait={token,resolve:()=>{clearTimeout(timer);resolve();}};});
+      const readiness='<script>document.addEventListener("DOMContentLoaded",()=>parent.postMessage({merit:"report-ready",token:'+JSON.stringify(token)+'},"*"));<'+ '/script>';
+      frame.classList.add('loading');frame.hidden=false;frame.srcdoc=bridge(notice(html)).replace('</head>',readiness+'</head>');
+      await ready;if(job!==routingJob||token!=='report-'+reportSequence)return;
+      frame.classList.remove('loading');done.add('render_report');now=null;$('report-status').hidden=true;$('go').disabled=false;paint();show(sid+' report ready.');
+      document.body.classList.add('report-ready');window.scrollTo(0,0);
       return;
     }
     if (path.startsWith('/api/provenance/')) {          // the run record: inputs as downloaded, every result, the audit of files read
-      show('Preparing the run record…');
+      show('Preparing the derived assessment…');
       const ans = JSON.parse(await window.__meritExport());
       if (!ans.ok) return show(ans.error, 'warn');
       const b64 = ans.data_b64;
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytesOf(b64)], {type: 'application/zip'}));
-      a.download = `${sid}_run_record_${job}.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-      return show(`${sid}: run record downloaded (retained inputs, completed results and provenance; omitted or refused response bodies are recorded with their reasons).`);
+      a.download = `${sid}_MERIT_derived_assessment.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      return show(`${sid}: derived assessment downloaded (source measurements and deposited metadata are excluded).`);
     }
     if (DOWNLOADS[path]) {
       show('Preparing the download from your settings…');
@@ -266,11 +279,11 @@ async function route(path, fields) {
       return show(`${r.filename} downloaded (built from the current settings on this device).`);
     }
     show('This part of the report needs the MERIT-ML server and is not available in the browser version: ' + path, 'warn');
-  } catch (e) { if(job===routingJob)show('The request could not be completed: ' + e.message, 'bad'); }
+  } catch (e) { if(job===routingJob){$('go').disabled=false;$('report-status').textContent='Report/request failed: '+e.message;$('report-status').hidden=false;show('The request could not be completed: ' + e.message, 'bad');} }
 }
 
 // Injected first into the report page: forms, requested submissions, server links and the two fetch endpoints go to the page above.
-const BRIDGE = `<script>(()=>{const up=(path,fields)=>parent.postMessage({merit:'route',path,fields},'*');let seq=0;const waiting=new Map();
+const BRIDGE = `<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; img-src 'self' data: blob:"><style>#merit-theme-toggle{display:none!important}</style><script>(()=>{const up=(path,fields)=>parent.postMessage({merit:'route',path,fields},'*');let seq=0;const waiting=new Map();
 window.addEventListener('message',e=>{if(e.source!==parent||!e.data||e.data.merit!=='fetch-result')return;const p=waiting.get(e.data.id);if(p){waiting.delete(e.data.id);p(new Response(JSON.stringify(e.data.result),{status:e.data.status||200,headers:{'Content-Type':'application/json'}}));}});
 const send=(f,sub)=>{const fd=new FormData(f);if(sub&&sub.name)fd.append(sub.name,sub.value);const o={};for(const[k,v]of fd.entries())if(typeof v==='string')o[k]=v;
  up(new URL(f.getAttribute('action')||'/workflow/run','http://x').pathname,o);};
@@ -300,11 +313,23 @@ function notice(html) {
   return html.slice(0, j) + box + html.slice(j);
 }
 
-function bridge(html) { return html.replace(/<head[^>]*>/i, m => m + BRIDGE).split('/assets/logo.png').join('Logo.png'); }   // logo served next to the page
+function bridge(html) { return html.replace(/<head[^>]*>/i, m => m + BRIDGE).split('/assets/merit-logo-dark.svg').join('merit-logo-dark.svg').split('/assets/merit-logo.svg').join('merit-logo.svg').split('/assets/logo.png').join('merit-logo.svg'); }   // logo served next to the page
 window.addEventListener('message', async e => { if(e.source!==$('report').contentWindow||!e.data)return;
+  if(e.data.merit==='report-ready'&&reportWait&&e.data.token===reportWait.token){reportWait.resolve();reportWait=null;return;}
   if(e.data.merit==='route')return route(e.data.path,e.data.fields||{});
   if(e.data.merit==='catalog'){try{const a=await rpc('catalog',{query:e.data.query,run});e.source.postMessage({merit:'fetch-result',id:e.data.id,result:a.result},'*');}
     catch(error){e.source.postMessage({merit:'fetch-result',id:e.data.id,status:503,result:{error:error.message}},'*');}}
+});
+
+$('clear-study-storage')?.addEventListener('click',async()=>{
+  if(!confirm('Delete all study data and saved assessment checkpoints stored by MERIT-ML in this browser? Downloaded JSON or ZIP files on your computer are not affected.'))return;
+  worker?.terminate();clearInterval(tick);for(const p of pending.values())p.reject(Error('Stored study data cleared'));pending.clear();
+  try{
+    await new Promise((resolve,reject)=>{const r=indexedDB.deleteDatabase('merit-live-checkpoints-v2');r.onsuccess=resolve;r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Close other MERIT-ML assessment tabs and try again.'));});
+    job=null;run=null;sid=null;usedStudy=false;finished=null;est=null;autoStarted=true;
+    $('report').srcdoc='';$('report').hidden=true;document.body.classList.remove('report-ready','assessment-active');
+    $('progress').hidden=true;$('estimate').hidden=true;show('Stored study data deleted.');startWorker();
+  }catch(e){show('Study data could not be cleared: '+e.message,'warn');$('go').disabled=true;}
 });
 
 boot();

@@ -192,6 +192,7 @@ def respond(payload):
     form=dict(payload.get('form') or {})
     form.update(study_id=sid,source='workbench',precomputed_root=str(out),profile='full')
     params=ui._coerce_v2_scoring_params(form)
+    for key in rd.CUSTOM_KEYS:params[key]=str(form.get(key) or '').strip()
     params['label_classes']=str(form.get('label_classes') or '')
     params['subjects_confirmed']=str(form.get('subjects_confirmed') or '')
     overrides=ui._coerce_v2_matrix_overrides(form)

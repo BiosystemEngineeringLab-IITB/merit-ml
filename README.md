@@ -2,15 +2,27 @@
 
 [User manual (HTML)](https://merit-ml.in/live/manual/) · [Download the manual (PDF)](https://merit-ml.in/live/manual/MERIT-ML_User_Manual.pdf)
 
-The 30 November 2026 manual covers every metric, all 13 numerical settings, eight custom alert cut-offs, class/sample/subject edits, downloads, tours and resource messages. The same guide is bundled in this application at `/manual/`, with Markdown and a metrics/settings index, so it can be read locally.
+The 1 December 2026 manual covers every metric, all 13 numerical settings, eight custom alert cut-offs, class/sample/subject edits, downloads, tours and resource messages. The same guide is bundled in this application at `/manual/`, with Markdown and a metrics/settings index, so it can be read locally.
 
-**Release: 13 November 2026 — `v2-live-20261130-r19`.** MERIT-ML assesses public Metabolomics Workbench studies in your browser, using your own computer for the calculations. This Docker distribution contains Python, its dependencies, the interface and the metric implementations. Install Docker once; no separate Python installation is needed.
+**Release: 1 December 2026 — `v2-live-20261201-r20`.** MERIT-ML assesses public Metabolomics Workbench studies in your browser, using your own computer for the calculations. This Docker distribution contains Python, its dependencies, the interface and the metric implementations. Install Docker once; no separate Python installation is needed.
 
 **Guided walkthroughs:** The search page and the first generated report each have a Next/Back tour. Skip or close at any time, or choose “Don’t show tours automatically”. Completion and opt-out are saved in browser storage for that site; subsequent studies and report updates do not restart the tours. “Take a tour” replays them. These preferences are separate for different browsers/origins (including a newly allocated Docker port), and clearing site data resets them. The walkthrough changes no scientific input or result.
 
 **Also included:** the supplied MERIT-ML logo now appears on the landing page and report header, with transparent light/dark variants that follow the theme toggle. Deposited study disease/condition metadata is retained in the report header and study index (for example, ST000010 reports Cancer). Bulk assessment provides an underlined link to each completed study’s full interactive report, opening in a new tab with its original settings. These links survive a server restart while the associated files remain in the study volume; deleting those files expires the link. No additional Workbench fetch is needed to open a completed report.
 
-Enter a study ID such as `ST000001`. The application retrieves the study's inputs from Workbench and calculates its metrics locally. It queries **`/datatable/`**, mwTab text/JSON and `untarg_data` independently. It does not read the frozen cohort's v8/v9 study results or require the historical deposit. The fixed R1 alert reference, curated control rules and versioned global chemical reference assets are included; these are declared reference inputs, not downloaded study results. Context evidence follows the same versioned reference policy as the browser and 8791: original-cohort reviewed design labels and Pan-ReDU evidence are retrieved on demand from the public reference release and checked against its SHA-256 index. New studies outside that reference use the live programmatic design rules. These contextual reference inputs are identified explicitly; no quantitative study matrix or full study-assessment bundle is included. The optional threshold updater includes only the compact derived R1 score rows needed to extend that reference without downloading the historical deposit.
+Enter a study ID such as `ST000001`. The application retrieves the study's inputs from Workbench and calculates its metrics locally. It queries **`/datatable/`**, mwTab text/JSON and `untarg_data` independently. No precomputed study-assessment bundle or historical deposit is required. The fixed R1 alert reference and curated rules are included. RefMet names, identifiers and classifications are fetched directly from Workbench for each new assessment and reused for edits within that assessment. No RefMet database is bundled; temporary local reference files expire with their processing jobs. RefMet updates can change annotation and identifier evidence, while the analytical checks and class-count condition remain independent of RefMet. Context evidence follows the same versioned reference policy as the browser and 8791: original-cohort reviewed design labels and Pan-ReDU evidence are retrieved on demand from the public reference release and checked against its SHA-256 index. New studies outside that reference use the live programmatic design rules. These contextual reference inputs are identified explicitly; no quantitative study matrix or full study-assessment bundle is included. The optional threshold updater includes only the compact derived R1 score rows needed to extend that reference without downloading the historical deposit.
+
+## Data, licences and citation
+
+In the browser edition, the selected study ID may be visible to MERIT-ML hosting providers in reference-file requests. Measurement values, sample and subject identifiers, class labels, sample edits and assessment results are processed on your device and are not uploaded to MERIT-ML hosting. As with any website, hosting providers also receive standard connection information, including your IP address and browser details.
+
+For each new online assessment, RefMet is fetched directly from Metabolomics Workbench to your device. That reference copy is reused while you adjust settings in the assessment. No RefMet database is bundled with the current application or fetched from MERIT-ML hosting. Temporary local files support calculation and checkpoint recovery. RefMet-dependent annotation and identifier results can change when RefMet is updated; the analytical alerts and class-count requirement do not depend on RefMet.
+
+Pan-ReDU-derived acquisition evidence is a separate third-party reference input, not a MERIT-hosted study measurement matrix. Pan-ReDU and the originating repositories are credited, and their applicable terms remain in force. This evidence does not enter analytical alerts or class-count support. [Pan-ReDU](https://redu.gnps2.org/) · [Publication](https://doi.org/10.1038/s41467-025-60067-y). Do not apply MERIT’s software MIT licence to these third-party references or to study data.
+
+Banerjee, S.; Wangikar, P. P. MERIT-ML: A Machine-Learning-Readiness Framework for Tabular Public Metabolomics Data. ChemRxiv 2026. https://doi.org/10.26434/chemrxiv.15004429/v2
+
+Contact: banerjeeshayantan@iitb.ac.in.
 
 ## Start
 
@@ -19,14 +31,14 @@ Enter a study ID such as `ST000001`. The application retrieves the study's input
 With Docker running, use:
 
 ```sh
-docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs ghcr.io/biosystemengineeringlab-iitb/merit-ml:v2-live-20261130-r19
+docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs ghcr.io/biosystemengineeringlab-iitb/merit-ml:v2-live-20261201-r20
 docker port merit-v2 8791/tcp
 ```
 
 **Linux permissions:** If Docker reports “permission denied”, add `sudo` before each Docker command:
 
 ```sh
-sudo docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs ghcr.io/biosystemengineeringlab-iitb/merit-ml:v2-live-20261130-r19
+sudo docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs ghcr.io/biosystemengineeringlab-iitb/merit-ml:v2-live-20261201-r20
 sudo docker port merit-v2 8791/tcp
 ```
 
@@ -49,7 +61,7 @@ If you have an AMD64 image archive exported from this release, no dependency bui
 
 ```sh
 docker load -i merit-v2-image.tar.gz
-docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs merit-ml:v2-live-20261130-r19
+docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs merit-ml:v2-live-20261201-r20
 docker port merit-v2 8791/tcp
 ```
 

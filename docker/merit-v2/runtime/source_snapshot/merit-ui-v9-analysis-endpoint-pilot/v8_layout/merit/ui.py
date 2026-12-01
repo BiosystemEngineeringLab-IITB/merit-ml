@@ -67,14 +67,7 @@ _V2_BAND_ORDER: dict[str, int] = {
     "Ready": 4,
 }
 
-_SCOPE_NOTE_TEXT = (
-    "MERIT-ML is an independent, source-aware ML-readiness assessment of public metabolomics "
-    "tabular data. This report is derived from publicly available Metabolomics Workbench "
-    "records and does not evaluate the scientific validity, analytical quality, or "
-    "biological importance of the original study. Users should verify the current source "
-    "record on Metabolomics Workbench and cite the original Project ID, Project DOI where "
-    "available, Study ID/accession, and associated publication(s)."
-)
+from merit.notices import SCOPE_STATEMENT as _SCOPE_NOTE_TEXT
 
 _INDEPENDENCE_NOTE_TEXT = (
     "MERIT-ML is an independent research tool developed for source-aware assessment of "
@@ -163,7 +156,7 @@ body.merit-analytics-banner-visible{padding-top:92px}
 def _merit_analytics_consent_banner() -> str:
     return """<div id="merit-analytics-consent" role="dialog" aria-label="Analytics consent">
   <div class="merit-analytics-inner">
-    <p class="merit-analytics-text">This website uses <strong>Cloudflare Web Analytics</strong> to collect anonymous, cookieless usage statistics. No personal data is stored in your browser. These statistics help us understand which <strong>MERIT-ML</strong> features are most useful so we can focus future development.</p>
+    <p class="merit-analytics-text">With your permission, this website uses <strong>Cloudflare Web Analytics</strong> for usage statistics. Study inputs and assessment results are processed locally; hosting requests can reveal the selected study ID. See <a href="/live/privacy/" target="_blank" rel="noopener noreferrer">Privacy</a> for details.</p>
     <div class="merit-analytics-actions">
       <button type="button" class="merit-analytics-accept" onclick="window.__meritAnalytics.accept()">ACCEPT</button>
       <button type="button" class="merit-analytics-decline" onclick="window.__meritAnalytics.decline()">DECLINE</button>
@@ -8909,6 +8902,7 @@ def _result_panel(
         f"}};"
         f"</script>"
         f"</div>"
+        +_derived_export._module("notices").global_footer()+_derived_export._module("notices").citation_script()
     )
 
 

@@ -256,12 +256,15 @@ def configure_pinned(live, run):
 
 
 def configure_fresh_reference(live, run):
-    """Legacy runs that downloaded a fresh RefMet release."""
-    full = json.loads((run / 'inputs/reference/refmet_all.json').read_text())
-    ids = json.loads((run / 'inputs/reference/refmet_all_ids.json').read_text())
+    """Use the chemical references fetched for this run, without changing lookup rules."""
+    policy_path=run/'inputs/reference/reference_policy.json'
+    policy=json.loads(policy_path.read_text()) if policy_path.exists() else {}
+    unavailable=policy.get('status')=='not_assessed'
+    full = [] if unavailable else json.loads((run / 'inputs/reference/refmet_all.json').read_text())
+    ids = [] if unavailable else json.loads((run / 'inputs/reference/refmet_all_ids.json').read_text())
     full = list(full.values()) if isinstance(full, dict) else full
     ids = list(ids.values()) if isinstance(ids, dict) else ids
-    names = {str(x.get('name') or '').strip() for x in full}
+    names = {str(x.get('name') or '').strip() if isinstance(x,dict) else str(x).strip() for x in full}
     fields = ('pubchem_cid', 'inchi_key', 'chebi_id', 'kegg_id', 'hmdb_id', 'lm_id')
     flags = {str(x['name']).strip(): ''.join('1' if str(x.get(f) or '').strip() else '0' for f in fields) for x in ids}
     # The original module runs a self-test on import, which opens its chemical
@@ -278,14 +281,17 @@ def configure_fresh_reference(live, run):
     assert text.count(needle) == 1
     text = text.replace(needle, f'DATA = Path({str(refs)!r})')
     fetched=json.loads((run/'inputs/fetch_manifest.json').read_text())['requests']
-    day=next(x.get('reference_date') or x['started_utc'].split('T')[0] for x in fetched if x['url'].endswith('/refmet/all_ids'))
-    names_day=next(x.get('reference_date') or x['started_utc'].split('T')[0] for x in fetched if x['url'].endswith('/refmet/all/'))
+    def reference_day(suffix):
+        return next((x.get('reference_date') or str(x.get('started_utc') or '').split('T')[0] for x in fetched if str(x.get('url') or '').endswith(suffix)), 'not retrieved')
+    day=reference_day('/refmet/all_ids');names_day=reference_day('/refmet/all/')
     text = text.replace('ID_TABLE_DATE = "2026-09-29"', f'ID_TABLE_DATE = {day!r}')
     text = text.replace('NAME_LIST_DATE = "2026-09-27"', f'NAME_LIST_DATE = {names_day!r}')
     text = text.replace('refmet_external_id_flags_20260929.json.gz', 'refmet_external_id_flags_online.json.gz').replace('refmet_names_20260927.txt.gz', 'refmet_names_online.txt.gz')
     adapted = run / 'adapted_code/manuscript_refmet.py'; adapted.parent.mkdir(exist_ok=True); adapted.write_text(text)
     spec = importlib.util.spec_from_file_location('merit.manuscript_refmet', adapted)
     mr = importlib.util.module_from_spec(spec); sys.modules['merit.manuscript_refmet'] = mr; spec.loader.exec_module(mr)
+    import merit
+    merit.manuscript_refmet=mr
     from merit import annotation_v9 as an
     an.DUMP = live
     # Use the same lookup algorithm with the current, independently fetched
@@ -293,10 +299,12 @@ def configure_fresh_reference(live, run):
     mr._reference = lambda: (flags, {k.lower(): v for k, v in flags.items()}, names, {x.lower() for x in names})
     classes = {}
     csv_file=run/'inputs/reference/refmet_download.csv'
-    if csv_file.exists():
+    if unavailable:
+        class_rows=()
+    elif csv_file.exists():
         import csv
-        class_rows=[{(k or '').strip():(v or '').strip() for k,v in row.items()}
-                    for row in csv.DictReader(csv_file.open())]
+        class_rows=({(k or '').strip():(v or '').strip() for k,v in row.items()}
+                    for row in csv.DictReader(csv_file.open()))
     else:class_rows=full
     for row in class_rows:
         name = str(row.get('refmet_name') or row.get('name') or '').strip()
@@ -304,6 +312,11 @@ def configure_fresh_reference(live, run):
         classes.setdefault(name, cl)
         classes.setdefault('\0' + name.lower(), cl)
     an.refmet_classes = lambda: classes
+    if unavailable:
+        def absent(*args,**kwargs):
+            raise RuntimeError('Current RefMet reference could not be retrieved; no frozen reference was substituted. Retry the assessment.')
+        mr._reference=absent
+        an.refmet_classes=absent
 
 
 MATRIX_REUSE_MB = float(os.environ.get('MERIT_MATRIX_REUSE_MB', '1500'))

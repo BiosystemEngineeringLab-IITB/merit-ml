@@ -11,3 +11,17 @@ with zipfile.ZipFile(io.BytesIO(b)) as z:
  assert v['matrices'][0]['class_diagnostics']['smallest']==5
  assert b'Workbench' in z.read('LICENSE_AND_CITATION.txt')
 print('PASS: derived-only schema, nested source-field exclusion, numeric preservation and archive notices')
+
+# Form controls are strings, but valid custom cutoffs must survive numeric exports.
+import sys,types
+from unittest.mock import patch
+pkg=types.ModuleType('merit');pkg.__path__=[str(p.parent)]
+pilot=types.ModuleType('merit.pilot_analysis_endpoint')
+for n in ('sv','li','cr','ov','qr','lb','sp','rd'):setattr(pilot,n,types.SimpleNamespace(DEFAULT_PARAMS={}))
+pkg.pilot_analysis_endpoint=pilot
+with patch.dict(sys.modules,{'merit':pkg,'merit.pilot_analysis_endpoint':pilot}):
+ v=d.assessment('ST000001',{'readiness_cut_outliers_low':'99.5'},overview={})
+ assert v['settings']['readiness_cut_outliers_low']==99.5
+ v=d.assessment('ST000001',{'readiness_cut_outliers_low':'SOURCE_SENTINEL'},overview={})
+ assert v['settings']['readiness_cut_outliers_low'] is None
+print('PASS: custom cutoff form values remain numeric; arbitrary text is excluded')

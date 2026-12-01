@@ -6,7 +6,11 @@ async function db() {
   checkpointDB = await new Promise((resolve,reject)=>{
     const r=indexedDB.open('merit-live-checkpoints-v2',1);
     r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'path'});
-    r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+    r.onsuccess=()=>{
+      const d=r.result,t=d.transaction('files','readwrite'),store=t.objectStore('files'),cut=Date.now()-7*86400000;
+      const c=store.openCursor();c.onsuccess=()=>{const item=c.result;if(!item)return;if(Number(item.value.stamp||0)<cut)item.delete();item.continue();};
+      t.oncomplete=()=>resolve(d);t.onerror=()=>{d.close();reject(t.error);};
+    };r.onerror=()=>reject(r.error);
   });return checkpointDB;
 }
 async function allFiles() {
@@ -28,6 +32,8 @@ async function restoreRun(py,run) {
   files.sort((a,b)=>(b.path.includes('/assessment/')?1:0)-(a.path.includes('/assessment/')?1:0));
   if(!files.length)return;
   const mount=HOME+'/browser_checkpoints';py.FS.mkdirTree(mount);
+  // A worker can restore more than one study; replace its previous read-only mount.
+  if(py.FS.lookupPath(mount).node.mounted)py.FS.unmount(mount);
   py.FS.mount(py.FS.filesystems.WORKERFS,{blobs:files.map((x,i)=>({name:String(i),data:x.blob}))},mount);
   restored=new Map();
   let preload=Number(self.navigator.deviceMemory||8)<4?16*2**20:64*2**20;
@@ -41,7 +47,9 @@ async function restoreRun(py,run) {
   }
   // Copy-on-write only for restored files. Fresh output files use ordinary MEMFS.
   py.runPython(`import builtins,io,os,shutil
-_merit_open=builtins.open;_merit_io_open=io.open
+if '_merit_original_open' not in globals():
+ _merit_original_open=builtins.open;_merit_original_io_open=io.open
+_merit_open=_merit_original_open;_merit_io_open=_merit_original_io_open
 def _merit_cow(fn):
  def op(file,mode='r',*a,**kw):
   if isinstance(file,(str,bytes,os.PathLike)) and any(c in mode for c in 'wax+') and os.path.islink(file):

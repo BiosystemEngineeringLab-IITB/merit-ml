@@ -27,9 +27,7 @@ BROWSER_HOME='/home/shayantan/metabolomics/ML-ready/online-tool'
 sys.path.insert(0,str(HOME))
 from release_safety import RUNTIME_FILES,assert_safe,scan_tree
 PYODIDE = '0.29.5'
-GLOBAL_REFERENCE = {'refmet_db.csv': 'assets/reference/refmet_db.csv',
-                    'study_reference_manifest.json':'assets/reference/study_reference_manifest.json',
-                    'refmet_all_ids_rest_20260929.json': 'assets/reference/refmet_all_ids_rest_20260929.json',
+GLOBAL_REFERENCE = {'study_reference_manifest.json':'assets/reference/study_reference_manifest.json',
                     'reference_policy.json': 'assets/reference/reference_policy.json',
                     'original_cohort_4121_study_ids.txt': 'assets/reference/original_cohort_4121_study_ids.txt',
                     'alert_reference_R1.json': 'assets/alert_reference_R1.json'}
@@ -43,7 +41,7 @@ def code_files():
     yield from (HOME/name for name in RUNTIME_FILES)
     yield from (HERE/name for name in ('browser_runtime.py','browser_tasks.py','browser_outputs.py','browser_interactive.py'))
     yield HOME / 'source_snapshot_manifest.json'
-    yield from sorted(p for p in (HOME / 'source_snapshot').rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc')
+    yield from sorted(p for p in (HOME / 'source_snapshot').rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc' and not (p.parent.name=='data' and p.name.startswith('refmet_')))
 
 
 def bench_server() -> float:
@@ -87,8 +85,8 @@ def main():
             if p.suffix=='.py':data=data.replace(str(HOME).encode(),BROWSER_HOME.encode())
             zi = zipfile.ZipInfo(arc, date_time=(2026, 1, 1, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(zi, data); files[arc] = {'bytes': len(data), 'sha256': sha(data)}
-    code = buf.getvalue(); name = f'code-{sha(code)[:12]}.zip'
-    (out / name).write_bytes(code)
+    code = buf.getvalue(); code_name = f'code-{sha(code)[:12]}.zip'
+    (out / code_name).write_bytes(code)
     wheels = []
     for w in sorted((HOME / 'browser_pilot/wheels').glob('*.whl')):
         shutil.copy2(w, out / 'wheels' / w.name); wheels.append('wheels/' + w.name)
@@ -99,21 +97,32 @@ def main():
     assert app_js.count("new Worker('worker.js')") == 1, 'worker URL not found in app.js'
     app_js = app_js.replace("new Worker('worker.js')", f"new Worker('worker.js?v={sha(worker_js)[:12]}')")
     index = (HERE / 'index.html').read_text()
+    index=index.replace('<head>', '<head><script src="network_policy.js"></script>',1)
     assert index.count('<script src="app.js"></script>') == 1, 'app.js script tag not found in index.html'
     index = index.replace('<script src="app.js"></script>', f'<script src="app.js?v={sha(app_js.encode())[:12]}"></script>')
     (out / 'worker.js').write_bytes(worker_js); (out / 'app.js').write_text(app_js); (out / 'index.html').write_text(index)
-    for extra in ('checkpoints.js','downloads.js'):shutil.copy2(HERE/extra,out/extra)
-    shutil.copy2(HOME / 'source_snapshot/Logo.png', out / 'Logo.png')
-    config = {'version': a.version, 'code': name, 'wheels': wheels, 'reference': a.reference.rstrip('/') + '/',
+    for extra in ('checkpoints.js','downloads.js','network_policy.js'):shutil.copy2(HERE/extra,out/extra)
+    for logo_name in ('merit-logo.svg','merit-logo-dark.svg'):
+        shutil.copy2(HOME / 'source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static' / logo_name, out / logo_name)
+    manual = HOME / 'source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual'
+    shutil.copytree(manual, out / 'manual')
+    config = {'version': a.version, 'code': code_name, 'wheels': wheels, 'reference': a.reference.rstrip('/') + '/',
               'reference_files': list(GLOBAL_REFERENCE), 'reference_paths': GLOBAL_REFERENCE,
               'study_reference': [[d, e] for d, e in STUDY_REFERENCE],
               'local_app_url':'https://github.com/BiosystemEngineeringLab-IITB/merit-ml'}
     # design-context files are named in lower case (st000001.json); the worker lower-cases the ID for that folder
+    assert config['code'].endswith('.zip') and zipfile.is_zipfile(out / config['code']), 'Browser code must name a valid ZIP archive'
     (out / 'config.json').write_text(json.dumps(config, indent=1))
     manifest = {'built_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'version': a.version, 'pyodide': PYODIDE,
-                'bench_server_seconds': bench, 'reference': a.reference, 'code_zip': name, 'code_zip_sha256': sha(code),
+                'bench_server_seconds': bench, 'reference': a.reference, 'code_zip': code_name, 'code_zip_sha256': sha(code),
                 'page_files': {f: sha((out / f).read_bytes()) for f in ('index.html', 'app.js', 'worker.js', 'checkpoints.js','downloads.js','config.json')},
                 'wheels': {w: sha((out / w).read_bytes()) for w in wheels}, 'bundled_files': files}
+    manifest['documentation_files'] = {str(p.relative_to(out)):sha(p.read_bytes()) for p in sorted((out/'manual').rglob('*')) if p.is_file()}
+    import importlib.util
+    notice_source=HOME/'source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/merit/notices.py'
+    spec=importlib.util.spec_from_file_location('merit_static_notices',notice_source);notices=importlib.util.module_from_spec(spec);spec.loader.exec_module(notices)
+    for name in ('privacy','terms','licences','contact'):
+        target=out/name/'index.html';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(notices.info_page(name))
     manifest['release_safety']=safety
     (out / 'build_manifest.json').write_text(json.dumps(manifest, indent=0))
     scan_tree(out,server_root=HOME.parent)

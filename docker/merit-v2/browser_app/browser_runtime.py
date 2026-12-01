@@ -54,6 +54,7 @@ def _xhr(req: urllib.request.Request, timeout=None) -> _Response:
     url=req.full_url
     if TRANSPORT_FIXTURE and url.startswith('https://www.metabolomicsworkbench.org/'):
         url=TRANSPORT_FIXTURE.rstrip('/')+'/'+url.split('.org/',1)[1]
+    js.meritCheckNetwork(url,req.get_method(),req.data.decode('utf-8') if req.data else None)
     x.open(req.get_method(), url, False)
     x.responseType = 'arraybuffer'
     if timeout: x.timeout = int(float(timeout) * 1000)
@@ -367,16 +368,14 @@ def estimate(run: str, sid: str, device_memory_gb=None) -> dict:
 
 
 def export_b64(run: str) -> str:
-    """The run record (every file of the run folder) as a base64 ZIP, or '' with a reason when it is too large to hand over."""
-    import base64, zipfile
-    from browser_outputs import BoundedBytesIO,OutputLimit
-    r = Path(run); buf = BoundedBytesIO()
+    import base64
+    from merit.derived_export import archive
+    value=json.loads(run) if isinstance(run,str) else run
     try:
-        with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
-            for p in sorted(r.rglob('*')):
-                if p.is_file(): z.write(p, str(p.relative_to(r)))
-    except OutputLimit as exc:return json.dumps({'ok':False,'too_large':True,'error':str(exc)})
-    return json.dumps({'ok': True, 'data_b64': base64.b64encode(buf.getvalue()).decode()})
+        data,name=archive(value)
+        return json.dumps({'ok':True,'data_b64':base64.b64encode(data).decode(),'filename':name})
+    except (ValueError,TypeError,KeyError):
+        return json.dumps({'ok':False,'error':'No derived assessment is available. Generate the report first.'})
 
 
 TABULAR = {'datatable': 'tabular/{a}_datatable_slash.txt', 'untarg_data': 'tabular/{a}_untarg_data.tsv'}
@@ -438,12 +437,6 @@ def respond(payload_json: str) -> str:
     live_render._SETUP[str(Path(payload['run']).resolve())]=(ui,pilot,Path(payload['run'])/'materialized',Path(payload['run'])/'assessment')
     install_limits()
     bi.install(pilot,payload['run']);bi.configure(payload)
-    # Refuse potentially huge feature-pair lists before constructing their dictionaries.
-    if payload.get('action')=='feature-list' and payload.get('form',{}).get('metric')=='redundancy':
-        params=ui._coerce_v2_scoring_params(payload.get('form',{}));overrides=ui._coerce_v2_matrix_overrides(payload.get('form',{}))
-        stats=pilot._redundancy_study(payload['study_id'],params,overrides,False)
-        pairs=sum((e.get('rec') or e).get('pairs_above',0) or 0 for row in stats or [] for e in row['endpoints'].values())
-        if pairs*120>RESOURCE['export_limit']:return json.dumps({'ok':False,'too_large':True,'error':'The estimated feature-pair list exceeds the browser download budget. Increase the correlation cut-off or use https://github.com/BiosystemEngineeringLab-IITB/merit-ml.'})
     try:a = live_render.respond(payload)
     except OutputLimit as exc:return json.dumps({'ok':False,'too_large':True,'error':str(exc)})
     if a.get('mime')=='text/html' and a.get('data_b64'):

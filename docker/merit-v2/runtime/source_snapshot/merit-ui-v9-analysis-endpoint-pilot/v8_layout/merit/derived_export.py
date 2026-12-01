@@ -69,7 +69,73 @@ def source_notice(sid):
             if name and re.fullmatch(r'[A-Za-z0-9 .()/+_-]{1,100}',name):result['license']=name
             if u.scheme=='https' and u.hostname and not u.username and not u.password:result['license_url']=url
     except (OSError,ValueError,TypeError):pass
+    result.update(_licence_details(sid,root))
     return result
+
+def _module(name):
+    import importlib.util
+    spec=importlib.util.spec_from_file_location('merit_public_'+name,Path(__file__).with_name(name+'.py'))
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module
+
+
+def _licence_details(sid,root):
+    raw=None;url=None;fetched=False;stamp=None
+    try:
+        value=json.loads((root/sid/'summary.json').read_text())
+        rows=value if isinstance(value,list) else list(value.values()) if isinstance(value,dict) and value and all(isinstance(x,dict) for x in value.values()) else [value]
+        choices={(str(r.get('license') or ''),str(r.get('license_url') or '')) for r in rows if isinstance(r,dict) and str(r.get('study_id','')).upper()==sid}
+        fetched=True
+        if len(choices)==1:raw,url=next(iter(choices))
+        stamp=datetime.datetime.fromtimestamp((root/sid/'summary.json').stat().st_mtime,datetime.timezone.utc).isoformat()
+        manifest=root.parent/'inputs/fetch_manifest.json'
+        if manifest.exists():
+            entry=next((x for x in reversed(json.loads(manifest.read_text()).get('requests',[])) if x.get('file')==sid+'/summary.json'),{})
+            stamp=entry.get('finished_utc') or stamp
+            fetched=entry.get('http_status')==200 and not entry.get('error')
+    except (OSError,ValueError,TypeError):pass
+    return _module('licence_display').licence_display(raw,url,fetched=fetched,retrieved_utc=stamp)
+
+
+def public_reference_inputs():
+    root=Path(os.environ.get('MERIT_MW_DUMP_ROOT','.')).parent
+    p=root/'inputs/reference/reference_policy.json'
+    try:value=json.loads(p.read_text())
+    except (OSError,ValueError):return []
+    allowed={'reference/refmet_all.json':'https://www.metabolomicsworkbench.org/rest/refmet/all/',
+        'reference/refmet_all_ids.json':'https://www.metabolomicsworkbench.org/rest/refmet/all_ids',
+        'reference/refmet_download.csv':'https://www.metabolomicsworkbench.org/databases/refmet/refmet_download.php'}
+    out=[]
+    for name,url in allowed.items():
+        v=value.get('files',{}).get(name,{})
+        if v.get('url')!=url:continue
+        out.append({'reference':name.split('/')[-1],'url':url,
+            'response_sha256':v.get('sha256') if re.fullmatch('[a-f0-9]{64}',str(v.get('sha256',''))) else None,
+            'retrieved_utc':str(v.get('finished_utc') or '')[:40],
+            'available':v.get('http_status')==200 and not v.get('error')})
+    return out
+
+
+def _notices(value):
+    n=_module('notices');src=value['source_notice']
+    return {'notices_version':n.NOTICES_VERSION,'generated_by':'MERIT-ML '+n.SOFTWARE_VERSION,
+        'generated_utc':value['created_utc'],
+        'content_statement':'Derived MERIT-ML assessment results only. Contains no source measurements, sample or subject identifiers, feature names or deposited metadata apart from study ID and title.',
+        'processing_statement':"Source data were downloaded from Metabolomics Workbench to the user's device and processed there. "+n.BROWSER_PRIVACY,
+        'source_study':{'study_id':value['study_id'],'study_title':value['study_title'],'study_url':src['study_record'],'retrieved_utc':src.get('licence_retrieved_utc')},
+        'source_licence':{'display':src['licence_display'],'raw':src['licence_raw'],'url':src['licence_url'],'summary':src['summary']},
+        'cite_source':'Cite the original study (Study ID, Project ID and DOI where available, and associated publications) and Metabolomics Workbench. See '+CITATION,
+        'cite_merit':n.MERIT_CITATION_TEXT,
+        'software_licence':'MERIT-ML software: MIT License. The MIT License does not apply to study data, RefMet or other third-party reference data.',
+        'independence':'Not affiliated with or endorsed by Metabolomics Workbench or the NIH National Metabolomics Data Repository.',
+        'warranty':'Provided as is, without warranty of any kind. Not intended for clinical or diagnostic decisions.'}
+
+
+def _with_notices(value):
+    value['notices']=_notices(value)
+    value['reference_inputs']=public_reference_inputs()
+    return value
+
 
 def fingerprint(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,default=str).encode()).hexdigest()
@@ -107,21 +173,27 @@ def assessment(sid,params=None,overrides=None,title='',overview=None):
         effective.update(getattr(getattr(p,module),'DEFAULT_PARAMS',{}))
     effective.update(params or {})
     settings={k:number(v) for k,v in effective.items() if k in PARAMS|CUSTOM_PARAMS}
-    return {'schema':'merit.derived_assessment.v1','export_policy':POLICY,'study_id':sid,'study_title':str(title or '')[:2000],
+    # Custom controls arrive as form strings. Preserve valid numeric settings,
+    # while continuing to reject arbitrary strings in exported numeric fields.
+    for k in CUSTOM_PARAMS:
+        v=effective.get(k)
+        try:n=float(v) if v is not None and str(v).strip() else None
+        except (ValueError,TypeError):n=None
+        settings[k]=n if n is not None and math.isfinite(n) and 0<=n<=100 else None
+    return _with_notices({'schema':'merit.derived_assessment.v1','export_policy':POLICY,'study_id':sid,'study_title':str(title or '')[:2000],
         'created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'notice':NOTICE,'independence':INDEPENDENCE,
         'source_notice':source_notice(sid),'settings':settings,'selection_fingerprint':fingerprint({'params':params or {},'edits':overrides or {}}),
         'alert_reference':safe_reference(overview.get('readiness_settings') or {}),'study_metadata_score':(100*number((overview.get('study_metadata') or {}).get('score')) if number((overview.get('study_metadata') or {}).get('score')) is not None else None),'analyses':analyses,'matrices':matrices,
-        'scope':'Only MERIT-derived results. Generated analysis/matrix identifiers do not reproduce repository identifiers. Deposited labels, identifiers, metadata and measurements are excluded.'}
+        'scope':'Only MERIT-derived results. Generated analysis/matrix identifiers do not reproduce repository identifiers. Deposited labels, identifiers, metadata and measurements are excluded.'})
 
 def notice_text(value):
-    n=value.get('source_notice') or {};sid=value.get('study_id','')
-    return '\n'.join(['MERIT-ML — source terms and attribution',NOTICE,INDEPENDENCE,'Study: '+sid,
-        'Study title: '+value.get('study_title',''),'Original study and publication: '+n.get('study_record',record_url(sid)),
-        'Declared source licence: '+n.get('license','Not reported'),'Licence URL: '+str(n.get('license_url') or 'See original study'),
-        'Workbench citation guidance: '+CITATION,'Workbench terms: '+TERMS,'Data sharing policy: '+SHARING,
-        'Credit the original study authors, its publication, Metabolomics Workbench and the NIH Common Fund NMDR.',
-        'MERIT-ML software is MIT-licensed. Source data and reference databases retain their own terms.',
-        'This export policy does not determine copyright status or grant additional permissions.'])+'\n'
+    n=_module('notices');src=value['source_notice']
+    return n.fill(n.ZIP_NOTICE_TEMPLATE,version=n.SOFTWARE_VERSION,UTC=value['created_utc'],
+        ST=value['study_id'],**{'study title':value['study_title'],'licence display':src['licence_display'],
+        'licence url':src.get('licence_url') or 'See source study record',
+        'plain-language summary':src['summary'],'study_url':src['study_record'],
+        'retrieved UTC':src.get('licence_retrieved_utc') or 'not available'})+'\n'
+
 
 def archive(value):
     value=safe_document(value)
@@ -131,13 +203,27 @@ def archive(value):
         z.writestr('LICENSE_AND_CITATION.txt',notice_text(value))
     return out.getvalue(),value['study_id']+'_MERIT_derived_assessment.zip'
 
+def _reference_privacy_notice():
+    # The export boundary is also imported before the scientific package is on sys.path.
+    import importlib.util
+    path=Path(__file__).with_name('notices.py')
+    spec=importlib.util.spec_from_file_location('merit_public_notices',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module.report_reference_notice()
+
 def banner(sid):
-    n=source_notice(sid);e=html.escape
-    return ("<aside id='merit-source-terms' role='note' style='padding:12px;margin:12px 0;border:1px solid #879ba0;border-radius:10px'>"
-        '<strong>Source licence and downloads</strong><p>'+e(n['license'])+'. '
-        "<a target='_blank' rel='noopener noreferrer' href='"+e(n.get('license_url') or n['study_record'],quote=True)+"'>Source terms</a> · "
-        "<a target='_blank' rel='noopener noreferrer' href='"+e(n['study_record'],quote=True)+"'>Original study and publication</a></p><p>"+e(NOTICE)+
-        '</p><small>'+e(INDEPENDENCE)+" <a href='"+TERMS+"' target='_blank' rel='noopener noreferrer'>Terms of use</a> · <a href='"+SHARING+"' target='_blank' rel='noopener noreferrer'>Data sharing policy</a></small></aside>")
+    v=source_notice(sid);e=html.escape;n=_module('notices')
+    url=v.get('licence_url') or v['study_record']
+    return ("<aside id='merit-source-terms' data-notices-version='"+n.NOTICES_VERSION+"' role='note' style='padding:12px;margin:12px 0;border:1px solid #879ba0;border-radius:10px'>"
+        '<strong>Source licence and downloads</strong><p>Study licence: '+e(v['licence_display'])+
+        " <a target='_blank' rel='noopener noreferrer' href='"+e(url,quote=True)+"'>Source terms</a></p>"
+        '<p>'+e(v['summary'])+' Summary only. The licence text governs.</p>'
+        +('<p>'+e(v['warning'])+'</p>' if v.get('warning') else '')+
+        '<p>MERIT-ML downloads contain only MERIT-ML derived results, the study ID and title, and licence and citation notices. They contain no measurements, sample identifiers or deposited metadata.</p>'
+        "<a href='"+e(v['study_record'],quote=True)+"' target='_blank' rel='noopener noreferrer'>Original study and publication</a> · "
+        "<a href='"+SHARING+"' target='_blank' rel='noopener noreferrer'>Workbench data sharing policy</a> · "
+        "<button type='button' data-merit-cite>Cite this study and MERIT-ML</button></aside>"+n.report_reference_notice())
+
 
 def matrix_archive(sid,analysis_id,endpoint,params=None,overrides=None):
     # Preserve current calculations; the download carries the assessment, never the matrix.
@@ -148,6 +234,12 @@ def blocked():
 
 def safe_document(value):
     """Revalidate browser state at the final ZIP boundary, including nested fields."""
+    if 'notices' in value:
+        expected={'notices_version','generated_by','generated_utc','content_statement','processing_statement','source_study','source_licence','cite_source','cite_merit','software_licence','independence','warranty'}
+        if not isinstance(value['notices'],dict) or set(value['notices'])-expected:raise ValueError('Unknown assessment notice field')
+        for key,keys in [('source_study',{'study_id','study_title','study_url','retrieved_utc'}),('source_licence',{'display','raw','url','summary'})]:
+            part=value['notices'].get(key,{})
+            if not isinstance(part,dict) or set(part)-keys:raise ValueError('Unknown assessment notice field')
     sid=str(value.get('study_id',''));record_url(sid)
     out={'schema':'merit.derived_assessment.v1','export_policy':POLICY,'study_id':sid,
          'study_title':str(value.get('study_title') or '')[:2000],'notice':NOTICE,'independence':INDEPENDENCE,
@@ -172,7 +264,7 @@ def safe_document(value):
             'class_count_status':m.get('class_count_status') if m.get('class_count_status') in STATUSES else None,
             'class_diagnostics':numeric_fields(m.get('class_diagnostics'),TASK),
             'summary_counts':numeric_fields(m.get('summary_counts'),('n_extreme','n_low','assessed','checks'))})
-    return out
+    return _with_notices(out)
 
 def bulk_rows(value,sid):
     d=assessment(sid,overview=value);summaries=[];metrics=[]
@@ -194,6 +286,8 @@ def install_guards(app,native=False):
     @app.before_request
     def derived_only_exports():
         path=request.path
+        notice=re.fullmatch(r'/live/(privacy|terms|licences|contact)/?',path)
+        if notice and request.method=='GET':return Response(_module('notices').info_page(notice[1]),mimetype='text/html')
         if path.startswith('/api/provenance/') or path=='/bulk/download-data' or path.endswith('/deposition-dates'):
             return jsonify(blocked()),410
         if not native and path.startswith('/download/'):
@@ -201,6 +295,8 @@ def install_guards(app,native=False):
             if not re.fullmatch(r'ST\d{6}',sid):return jsonify(blocked()),400
             from merit import ui
             form=request.form.to_dict();params=ui._coerce_v2_scoring_params(form)
+            from merit import readiness_v9 as rd
+            for key in rd.CUSTOM_KEYS:params[key]=str(form.get(key) or '').strip()
             params['label_classes']=str(form.get('label_classes') or '')
             params['subjects_confirmed']=str(form.get('subjects_confirmed') or '')
             value=assessment(sid,params,ui._coerce_v2_matrix_overrides(form))

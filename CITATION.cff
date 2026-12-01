@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use MERIT-ML, cite the article below, each source study and Metabolomics Workbench."
+title: MERIT-ML
+type: software
+license: MIT
+repository-code: https://github.com/BiosystemEngineeringLab-IITB/merit-ml
+url: https://merit-ml.in/
+authors:
+  - family-names: Banerjee
+    given-names: Shayantan
+  - family-names: Wangikar
+    given-names: Pramod P.
+preferred-citation:
+  type: article
+  title: "MERIT-ML: A Machine-Learning-Readiness Framework for Tabular Public Metabolomics Data"
+  authors:
+    - family-names: Banerjee
+      given-names: Shayantan
+    - family-names: Wangikar
+      given-names: Pramod P.
+  journal: ChemRxiv
+  year: 2026
+  doi: 10.26434/chemrxiv.15004429/v2
