@@ -20,7 +20,7 @@ class ReaderText(HTMLParser):
         if not self.skip: self.parts.append(data)
 
 FORBIDDEN = (
-    r'\bv[789]\b', r'\bv\d+-live-\d+', r'\bcache\b', r'\bfrozen\b',
+    r'\bv[789]\b', r'\bcache\b', r'\bfrozen\b',
     r'/home/', r'file://', r'8782|8791', r'202611\d+', r'v8_layout',
     r'\bsource_files\b', r'\bsource_sha256\b', r'\bcodebase\b',
     r'\bregistered\b', r'\bbenchmark\b', r'\bretired\b',

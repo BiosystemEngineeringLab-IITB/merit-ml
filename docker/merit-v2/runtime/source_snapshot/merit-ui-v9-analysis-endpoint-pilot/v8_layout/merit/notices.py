@@ -8,10 +8,12 @@ from pathlib import Path
 NOTICES_VERSION = '2026-12-01'
 SUPPORT_EMAIL = 'banerjeeshayantan@iitb.ac.in'
 BROWSER_PRIVACY = (
-    'In the browser edition, the selected study ID may be visible to MERIT-ML hosting providers in reference-file requests. '
-    'Measurement values, sample and subject identifiers, class labels, sample edits and assessment results '
-    'are processed on your device and are not uploaded to MERIT-ML hosting. As with any website, hosting '
-    'providers also receive standard connection information, including your IP address and browser details.'
+    'The study ID is the only study-specific information visible to MERIT-ML hosting providers in application/reference requests. '
+    'MERIT-ML hosting does not receive, store or distribute native Metabolomics Workbench study matrices or sample metadata. '
+    'Study inputs travel directly from Workbench to your device; measurements, sample and subject identifiers, class labels, '
+    'edits and assessment results are processed locally and are not uploaded to MERIT-ML hosting. '
+    'Downloads offered by MERIT-ML contain derived assessments, not native Workbench data. '
+    'Hosting providers also receive ordinary connection information, including your IP address and browser details.'
 )
 LIVE_REFMET = (
     'For each new online assessment, RefMet is fetched directly from Metabolomics Workbench to your device. '
@@ -47,11 +49,11 @@ def reference_text():
 
 
 def report_reference_notice():
-    return ("<aside id='merit-reference-privacy' data-notices-version='"+NOTICES_VERSION+
-            "' style='margin:12px 0;font-size:.82rem;line-height:1.5'><strong>Privacy and reference inputs</strong>"
+    return ("<details id='merit-reference-privacy' data-notices-version='"+NOTICES_VERSION+
+            "' style='margin:12px 0;font-size:.82rem;line-height:1.5'><style>.merit-privacy-summary{cursor:pointer;padding:12px;border:1px solid;border-radius:8px;font-weight:600}.merit-privacy-summary:hover{outline:2px solid #398c8c}</style><summary class=merit-privacy-summary>Privacy and reference inputs — how your study data stay local (click to expand)</summary>"
             '<p>'+html.escape(BROWSER_PRIVACY)+'</p><p>'+html.escape(reference_text())+'</p><p>'+html.escape(PANREDU)+
             " <a href='"+PANREDU_URL+"' target='_blank' rel='noopener noreferrer'>Pan-ReDU</a> · "
-            "<a href='"+PANREDU_CITATION_URL+"' target='_blank' rel='noopener noreferrer'>Pan-ReDU publication</a></p></aside>")
+            "<a href='"+PANREDU_CITATION_URL+"' target='_blank' rel='noopener noreferrer'>Pan-ReDU publication</a></p></details>")
 
 MERIT_CITATION_TEXT = 'Banerjee, S.; Wangikar, P. P. MERIT-ML: A Machine-Learning-Readiness Framework for Tabular Public Metabolomics Data. ChemRxiv 2026. https://doi.org/10.26434/chemrxiv.15004429/v2'
 MERIT_CITATION_DOI = '10.26434/chemrxiv.15004429/v2'
@@ -63,7 +65,7 @@ WORKBENCH_TERMS_URL = 'https://www.metabolomicsworkbench.org/about/termsofuse.ph
 WORKBENCH_SHARING_URL = 'https://www.metabolomicsworkbench.org/data/datasharing.php'
 WORKBENCH_CITE_URL = 'https://www.metabolomicsworkbench.org/about/howtocite.php'
 ISSUES_URL = 'https://github.com/BiosystemEngineeringLab-IITB/merit-ml/issues'
-SOFTWARE_VERSION = 'v2-live-20261201-r20'
+SOFTWARE_VERSION = 'v2-live-20261201-r21'
 CLEAR_CONFIRM = 'Delete all study data and saved assessment checkpoints stored by MERIT-ML in this browser? Downloaded JSON or ZIP files on your computer are not affected.\n[Cancel] [Delete]'
 SUBTITLE = 'Evaluating machine-learning readiness of public tabular metabolomics data from Metabolomics Workbench. Independent research software.'
 SEARCH_HELP = 'Enter a public study accession such as ST000001. Only public, released studies can be assessed.'
@@ -102,7 +104,7 @@ def global_footer():
     e=html.escape
     return ("<footer class='merit-global-footer' data-notices-version='"+NOTICES_VERSION+"' style='max-width:960px;margin:24px auto;padding:12px;font:12px/1.6 sans-serif;color:inherit'>"
       '<p>Independent research software. Not affiliated with or endorsed by Metabolomics Workbench or the NIH National Metabolomics Data Repository.</p>'
-      '<p>'+e(BROWSER_PRIVACY)+'</p><p>Each study keeps the licence declared by Metabolomics Workbench. Provided as is, without warranty. Not for clinical or diagnostic use.</p>'
+      "<p><strong>MERIT-ML v2 · Release "+SOFTWARE_VERSION+" · Browser build 20261201-r29</strong> · <a href='https://github.com/BiosystemEngineeringLab-IITB/merit-ml/commits/main/' target='_blank' rel='noopener noreferrer'>Release history</a></p>"+'<p>'+e(BROWSER_PRIVACY)+'</p><p>Each study keeps the licence declared by Metabolomics Workbench. Provided as is, without warranty. Not for clinical or diagnostic use.</p>'
       "<p><a href='"+WORKBENCH_TERMS_URL+"' target='_blank' rel='noopener noreferrer'>Workbench terms</a> · "
       "<a href='"+WORKBENCH_SHARING_URL+"' target='_blank' rel='noopener noreferrer'>Data sharing policy</a> · "
       "<a href='"+WORKBENCH_CITE_URL+"' target='_blank' rel='noopener noreferrer'>Workbench citation guidance</a> · "
@@ -129,10 +131,10 @@ if(!confirm(n.download.replace('{ST}',st).replace(/\\n\\n\\[Cancel\\] \\[Downloa
 
 def handling_panel(browser=True):
     first=BROWSER_PRIVACY if browser else ('This local application processes study data on the computer running it. Original inputs remain in its local working volume. Do not publish or upload that volume. '+BROWSER_PRIVACY)
-    return ("<aside id='merit-reference-privacy' class='reference-privacy' data-notices-version='"+NOTICES_VERSION+
+    return ("<details id='merit-reference-privacy' class='reference-privacy' data-notices-version='"+NOTICES_VERSION+
             "' style='max-width:650px;margin:16px auto;text-align:left;font-size:12px;line-height:1.5;color:var(--muted)'>"
-            '<strong>Privacy and reference inputs</strong><p>'+html.escape(first)+'</p><p>'+html.escape(LIVE_REFMET)+'</p><p>'+html.escape(PANREDU)+
-            " <a href='"+PANREDU_URL+"' target='_blank' rel='noopener noreferrer'>Pan-ReDU</a> · <a href='"+PANREDU_CITATION_URL+"' target='_blank' rel='noopener noreferrer'>Pan-ReDU publication</a></p></aside>")
+            '<style>.merit-privacy-summary{cursor:pointer;padding:12px;border:1px solid;border-radius:8px;font-weight:600}.merit-privacy-summary:hover{outline:2px solid #398c8c}</style><summary class=merit-privacy-summary>Privacy and reference inputs — how your study data stay local (click to expand)</summary><p>'+html.escape(first)+'</p><p>'+html.escape(LIVE_REFMET)+'</p><p>'+html.escape(PANREDU)+
+            " <a href='"+PANREDU_URL+"' target='_blank' rel='noopener noreferrer'>Pan-ReDU</a> · <a href='"+PANREDU_CITATION_URL+"' target='_blank' rel='noopener noreferrer'>Pan-ReDU publication</a></p></details>")
 
 
 def info_page(name):
