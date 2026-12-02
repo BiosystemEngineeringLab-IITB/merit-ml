@@ -818,7 +818,7 @@ The same workflow is available as `threshold_update.py` in the Docker image. Fro
 
 ## 24. Licences, attribution and independence
 
-MERIT-ML is independent research software; it is not affiliated with or endorsed by Metabolomics Workbench or the NIH Common Fund’s National Metabolomics Data Repository (NMDR).
+MERIT-ML is academic research software, free to use; it is not affiliated with or endorsed by Metabolomics Workbench or the NIH Common Fund’s National Metabolomics Data Repository (NMDR).
 
 The application reads the study’s `license` and `license_url` declarations from its fetched Workbench summary and shows the available terms in the report. Missing declarations are shown as unavailable. A declared source licence is reported as supplied, rather than assigned by MERIT. Consult the original record and the [Workbench Terms of Use](https://www.metabolomicsworkbench.org/about/termsofuse.php), [Data Sharing Policy](https://www.metabolomicsworkbench.org/data/datasharing.php) and [How to Cite](https://www.metabolomicsworkbench.org/about/howtocite.php). These pages contain general wording as well as study-specific declarations; MERIT does not resolve legal ambiguities between them.
 
@@ -856,6 +856,10 @@ For software issues or correction and exclusion requests, contact [banerjeeshaya
 
 ### Software release and privacy disclosure
 
-MERIT-ML v2, release **v2-live-20261201-r21**, browser build **20261201-r29** (1 December 2026). The footer identifies the software release; keep it with the retrieval date, reference provenance and settings. The prominent **Privacy and reference inputs** disclosure expands when clicked or activated with the keyboard.
+MERIT-ML v2, release **v2-live-20261202-r22**, browser build **20261202-r30** (1 December 2026). The footer identifies the software release; keep it with the retrieval date, reference provenance and settings. The prominent **Privacy and reference inputs** disclosure expands when clicked or activated with the keyboard.
 
 The study ID is the only study-specific information visible to MERIT-ML hosting providers in application/reference requests. MERIT-ML hosting does not receive, store or distribute native Metabolomics Workbench study matrices or sample metadata. Study inputs travel directly from Workbench to your device; measurements, sample and subject identifiers, class labels, edits and assessment results are processed locally and are not uploaded to MERIT-ML hosting. Downloads offered by MERIT-ML contain derived assessments, not native Workbench data. Hosting providers also receive ordinary connection information, including your IP address and browser details.
+
+### Accepting the terms before browser assessment
+
+Before first use, read the notice, tick the agreement checkbox and select **Accept and continue**. Until acceptance, the browser does not start the assessment engine or request studies, recent-study listings or context references. **Decline** leaves assessment blocked; **Review terms** reopens the notice. Acceptance is remembered locally for this terms version, with a page-only fallback when browser storage is unavailable. New terms or clearing site data require acceptance again. No acceptance record is uploaded. The MIT software licence and each study’s data licence remain separate; acceptance grants no additional data rights.

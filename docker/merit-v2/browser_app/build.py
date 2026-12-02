@@ -101,7 +101,7 @@ def main():
     assert index.count('<script src="app.js"></script>') == 1, 'app.js script tag not found in index.html'
     index = index.replace('<script src="app.js"></script>', f'<script src="app.js?v={sha(app_js.encode())[:12]}"></script>')
     (out / 'worker.js').write_bytes(worker_js); (out / 'app.js').write_text(app_js); (out / 'index.html').write_text(index)
-    for extra in ('checkpoints.js','downloads.js','network_policy.js'):shutil.copy2(HERE/extra,out/extra)
+    for extra in ('checkpoints.js','downloads.js','network_policy.js','consent.js'):shutil.copy2(HERE/extra,out/extra)
     for logo_name in ('merit-logo.svg','merit-logo-dark.svg'):
         shutil.copy2(HOME / 'source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static' / logo_name, out / logo_name)
     manual = HOME / 'source_snapshot/merit-ui-v9-analysis-endpoint-pilot/v8_layout/static/manual'

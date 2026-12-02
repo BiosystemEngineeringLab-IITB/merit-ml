@@ -4,7 +4,7 @@
 
 The 1 December 2026 manual covers every metric, all 13 numerical settings, eight custom alert cut-offs, class/sample/subject edits, downloads, tours and resource messages. The same guide is bundled in this application at `/manual/`, with Markdown and a metrics/settings index, so it can be read locally.
 
-**Release: 1 December 2026 — `v2-live-20261201-r21`.** MERIT-ML assesses public Metabolomics Workbench studies in your browser, using your own computer for the calculations. This Docker distribution contains Python, its dependencies, the interface and the metric implementations. Install Docker once; no separate Python installation is needed.
+**Release: 1 December 2026 — `v2-live-20261202-r22`.** MERIT-ML assesses public Metabolomics Workbench studies in your browser, using your own computer for the calculations. This Docker distribution contains Python, its dependencies, the interface and the metric implementations. Install Docker once; no separate Python installation is needed.
 
 **Guided walkthroughs:** The search page and the first generated report each have a Next/Back tour. Skip or close at any time, or choose “Don’t show tours automatically”. Completion and opt-out are saved in browser storage for that site; subsequent studies and report updates do not restart the tours. “Take a tour” replays them. These preferences are separate for different browsers/origins (including a newly allocated Docker port), and clearing site data resets them. The walkthrough changes no scientific input or result.
 
@@ -31,14 +31,14 @@ Contact: banerjeeshayantan@iitb.ac.in.
 With Docker running, use:
 
 ```sh
-docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs ghcr.io/biosystemengineeringlab-iitb/merit-ml:v2-live-20261201-r21
+docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs ghcr.io/biosystemengineeringlab-iitb/merit-ml:v2-live-20261202-r22
 docker port merit-v2 8791/tcp
 ```
 
 **Linux permissions:** If Docker reports “permission denied”, add `sudo` before each Docker command:
 
 ```sh
-sudo docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs ghcr.io/biosystemengineeringlab-iitb/merit-ml:v2-live-20261201-r21
+sudo docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs ghcr.io/biosystemengineeringlab-iitb/merit-ml:v2-live-20261202-r22
 sudo docker port merit-v2 8791/tcp
 ```
 
@@ -61,7 +61,7 @@ If you have an AMD64 image archive exported from this release, no dependency bui
 
 ```sh
 docker load -i merit-v2-image.tar.gz
-docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs merit-ml:v2-live-20261201-r21
+docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs merit-ml:v2-live-20261202-r22
 docker port merit-v2 8791/tcp
 ```
 
@@ -130,8 +130,12 @@ Bulk assessment and reference updates pause between studies. Repository-scale up
 
 ## Software version and provenance
 
-MERIT-ML v2, release **v2-live-20261201-r21** (1 December 2026); browser build **20261201-r29**. The release is displayed in the application footer and derived download notices. Retain the software release, assessment retrieval time, reference provenance and settings when citing or comparing results. [Commit history](https://github.com/BiosystemEngineeringLab-IITB/merit-ml/commits/main/).
+MERIT-ML v2, release **v2-live-20261202-r22** (2 December 2026); browser build **20261202-r30**. The release is displayed in the application footer and derived download notices. Retain the software release, assessment retrieval time, reference provenance and settings when citing or comparing results. [Commit history](https://github.com/BiosystemEngineeringLab-IITB/merit-ml/commits/main/).
 
 The study ID is the only study-specific information visible to MERIT-ML hosting providers in application/reference requests. MERIT-ML hosting does not receive, store or distribute native Metabolomics Workbench study matrices or sample metadata. Study inputs travel directly from Workbench to your device; measurements, sample and subject identifiers, class labels, edits and assessment results are processed locally and are not uploaded to MERIT-ML hosting. Downloads offered by MERIT-ML contain derived assessments, not native Workbench data. Hosting providers also receive ordinary connection information, including your IP address and browser details.
 
 The expandable Privacy and reference inputs panel explains local processing, current RefMet and separately attributed Pan-ReDU context. No analytical formula, default or R1 cutoff changes in this release.
+
+## Browser terms acceptance
+
+The browser tool requires explicit acceptance before loading repository studies or starting the assessment engine. Acceptance is stored only on the device, keyed to the terms version, and is requested again when terms change. Declining leaves assessment and repository requests blocked. The MIT software licence and individual study-data licences are separate; acceptance grants no additional data rights.

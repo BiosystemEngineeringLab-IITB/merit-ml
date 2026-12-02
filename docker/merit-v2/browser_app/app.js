@@ -15,6 +15,7 @@ const pending = new Map(); let nextId = 1,readyWaiter=null,autoStarted=false,use
 const fmt = s => s < 90 ? Math.round(s) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(1) + ' h';
 
 async function boot() {
+  await window.__meritConsent;
   config = await (await fetch('config.json', {cache: 'no-store'})).json();
   startWorker();
   $('start').onsubmit = e => { e.preventDefault(); begin($('sid').value.trim().toUpperCase()); };

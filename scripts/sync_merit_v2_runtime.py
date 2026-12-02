@@ -20,7 +20,7 @@ def sync(source):
   if rel.is_absolute() or '..' in rel.parts:raise ValueError(rel)
   dst=DEST/rel;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)
  (DEST/'source_snapshot_manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
- proof={'release':'MERIT v2 Docker','release_version':'v2-live-20261201-r21','release_date':'2026-12-01',
+ proof={'release':'MERIT v2 Docker','release_version':'v2-live-20261202-r22','release_date':'2026-12-01',
   'source':'8791 live runtime; calculation sources shared with 8782 and browser',
   'study_inputs_included':False,'study_assessment_bundle_included':False,'derived_R1_reference_scores_included':True,
   'reference_policy':'Current RefMet is fetched directly for each new assessment and is never bundled. R1, curated-rule and contextual-reference policy matches 8791/browser. Per-study context references are downloaded on demand and checked against the bundled SHA-256 index; quantitative matrices and requested-study metrics are calculated from fresh MW inputs. A compact derived R1 score-only reference supports optional local threshold extension; it contains no sample IDs, rosters or measurements.',
