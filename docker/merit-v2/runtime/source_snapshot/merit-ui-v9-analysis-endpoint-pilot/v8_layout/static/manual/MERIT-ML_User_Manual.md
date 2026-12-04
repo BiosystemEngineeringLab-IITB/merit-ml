@@ -856,7 +856,7 @@ For software issues or correction and exclusion requests, contact [banerjeeshaya
 
 ### Software release and privacy disclosure
 
-MERIT-ML v2, release **v2-live-20261202-r22**, browser build **20261202-r30** (1 December 2026). The footer identifies the software release; keep it with the retrieval date, reference provenance and settings. The prominent **Privacy and reference inputs** disclosure expands when clicked or activated with the keyboard.
+MERIT-ML v2, release **v2-live-20261204-r23**, browser build **20261204-r31** (4 December 2026). The footer identifies the software release; keep it with the retrieval date, reference provenance and settings. The prominent **Privacy and reference inputs** disclosure expands when clicked or activated with the keyboard.
 
 The study ID is the only study-specific information visible to MERIT-ML hosting providers in application/reference requests. MERIT-ML hosting does not receive, store or distribute native Metabolomics Workbench study matrices or sample metadata. Study inputs travel directly from Workbench to your device; measurements, sample and subject identifiers, class labels, edits and assessment results are processed locally and are not uploaded to MERIT-ML hosting. Downloads offered by MERIT-ML contain derived assessments, not native Workbench data. Hosting providers also receive ordinary connection information, including your IP address and browser details.
 

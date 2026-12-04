@@ -762,6 +762,7 @@ def _overview_data(study_id: str, params: dict | None = None, overrides: dict | 
                 "subjects_with_several_samples": (mr or {}).get("subjects_with_several_samples") or 0,
                 "most_shared_subject": (mr or {}).get("most_shared_subject"), "subjects_confirmed": bool((mr or {}).get("subjects_confirmed")),
                 "other_factors": (lab_rec or {}).get("other_factors"),
+                "factor_count": len((lab_rec or {}).get("factors") or {}),
                 "missingness_set_by": (recs.get("missingness") or {}).get("set_by") or []}
         metrics = ((a.get("metadata") or {}).get("metrics") or {})
         fair = {}
@@ -1211,11 +1212,14 @@ def _rd_count_cell(eps: list, k: int) -> str:
                 f"<th style='{th};text-align:left'></th>" + "".join(f"<th style='{th}'>{_e(lab)}</th>" for lab, _ in vals) + "</tr>" + rows_ + "</table>"
                 f"<div style='{_RD_SMALL};font-size:.7rem'>values that differ between data files in bold</div>")
     align = [(lab, ep["profile"]["tier1_alignment_rows"]) for lab, ep in eps if ep["profile"]["tier1_alignment_rows"]]
-    notes = "".join(f"<div style='{_RD_SMALL}'>{n:,} additional {_e(lab)} row{'s' if n != 1 else ''} "
-                    f"{'meet' if n != 1 else 'meets'} the Tier 1 alignment rule and {'are' if n != 1 else 'is'} excluded.</div>" for lab, n in align)
-    of = [(lab, ep["profile"].get("other_factors")) for lab, ep in eps]
-    other = (_lb_other_html(of[0][1], compact=True) if len({json.dumps(o, sort_keys=True) for _, o in of}) == 1 else
-             "".join(_lb_other_html(o, compact=True).replace("Other factors</span>", f"Other factors ({_e(lab)})</span>", 1) for lab, o in of))
+    notes = "".join(f"<div style='{_RD_SMALL}'>This {_e(lab)} has {n:,} extra all-zero sample row{'s' if n != 1 else ''} "
+                    f"that {'have' if n != 1 else 'has'} no matching measurement in the mwTab file. "
+                    f"{'They are' if n != 1 else 'It is'} excluded from its sample count.</div>" for lab, n in align)
+    of = [(lab, ep["profile"].get("other_factors"), ep["profile"].get("factor_count")) for lab, ep in eps]
+    other = (_lb_other_html(of[0][1], compact=True, factor_count=of[0][2])
+             if len({json.dumps((o, n), sort_keys=True) for _, o, n in of}) == 1 else
+             "".join(_lb_other_html(o, compact=True, factor_count=n).replace("Other factors</span>", f"Other factors ({_e(lab)})</span>", 1)
+                     for lab, o, n in of))
     detail = (f"<div>{head}</div>" if head else "") + body + other + notes
     return flag + (_rd_more(detail) if detail else "") + _rd_subjects(eps)
 
@@ -1401,9 +1405,10 @@ def readiness_block(d: dict, params: dict | None = None) -> str:
         "alerts": (f"Four checks (missing entries and zeros, low-information features, redundant features, sample-median outliers), each compared "
                    f"with fixed cut-offs from {refname}: extreme below its {ext_p:g}th percentile, low below its {low_p:g}th. An alert prompts a review; it "
                    "does not mean the data cannot be used."),
-        "ind": ("Named-feature coverage: the share of the data file's features that carry a metabolite name (not only m/z, retention time "
-                "or an ID). Named features mapped to RefMet: the share of those named features that have a RefMet name. External IDs, the "
-                "mass/RT field and LC-method context are per analysis."),
+        "ind": ("Named-feature coverage is the percentage of eligible features with a reported metabolite name. "
+                "An m/z value, retention time, NMR bin or generic feature ID alone does not count as a name. "
+                "Named features mapped to RefMet is the percentage of those named features with a valid RefMet match. "
+                "External IDs, mass/RT information and LC-method context describe the analysis."),
     }
     w = ("8%", "9%", "16%", "22%", "17%", "28%")
     th = lambda i, title, tip=None: (f"<th style='{_TH};width:{w[i]}'>{title}{_rd_info(tip) if tip else ''}</th>")
@@ -4444,8 +4449,8 @@ def _lb_selector(study_id: str, d: dict, inline: bool = False) -> str:
         "<button type='button' class='v2-reset v9-lb-reset' style='padding:6px 12px;border-radius:10px'>Use the whole factor string as deposited</button>"
         "</div><div class='v9-lb-msg' style='color:#9b2335;margin-top:4px'></div>"
         "<div style='color:#51656a;font-size:.78rem;margin-top:6px'>Pick one factor to use its values as classes, or several to use the "
-        "combinations of their values that occur in the sample table. Then pick two or more classes; the counts shown here are the "
-        "ML-eligible sample IDs across the study. Readiness counts are calculated separately for each analysis and endpoint. Each sample "
+        "combinations of their values that occur in the sample table. Then pick two or more classes. "
+        "Counts here cover the whole study. The readiness results below use only samples measured in each data file. Each sample "
         "has one value per factor, so it belongs to at most one class; samples with another value or "
         "combination are left out (counted). Remove a factor or class with ×; changing the factors clears the classes. "
         f"{const_txt}{d['items']['not_split']:,} ML-eligible samples have a factor string that does not split with certainty; they are left out of a "
@@ -4521,7 +4526,8 @@ def _lb_classes_html(r: dict, brief: bool = False) -> str:
         extra = [x for x in (f"{r['without_label']:,} without a label" if r["without_label"] else "",
                              f"{out_n:,} left out" if out_n else "") if x]
         return (f"<b>{_lb_used(r)}</b>; smallest {r['smallest']:,}, largest {r['largest']:,}"
-                + (f" <span style='font-size:.76rem;color:#51656a'>({_e(' · '.join(extra))})</span>" if extra else "") + _lb_other_html(r.get("other_factors")))
+                + (f" <span style='font-size:.76rem;color:#51656a'>({_e(' · '.join(extra))})</span>" if extra else "")
+                + _lb_other_html(r.get("other_factors"), factor_count=len(r.get("factors") or {})))
     items = list(r["classes"].items())
     shown = " · ".join(f"“{_e(c)}” {n:,}" for c, n in items[:4]) + (f" · +{len(items) - 4} more" if len(items) > 4 else "")
     if len(items) > r["n_classes"]:          # a chosen class without a sample in this matrix: not assessed, said once here
@@ -4535,7 +4541,8 @@ def _lb_classes_html(r: dict, brief: bool = False) -> str:
     if r["not_split"]: extra.append(f"{r['not_split']:,} with a string not split, left out")
     if r.get("without_picked_factor"): extra.append(f"{r['without_picked_factor']:,} without a picked factor, left out")
     return (f"<b>{_lb_used(r)}</b>; smallest {r['smallest']:,}, largest {r['largest']:,}<div style='font-size:.78rem;color:#51656a;margin-top:2px'>{shown}</div>"
-            + (f"<div style='font-size:.76rem;color:#51656a'>{_e(' · '.join(extra))}</div>" if extra else "") + _lb_other_html(r.get("other_factors")))
+            + (f"<div style='font-size:.76rem;color:#51656a'>{_e(' · '.join(extra))}</div>" if extra else "")
+            + _lb_other_html(r.get("other_factors"), factor_count=len(r.get("factors") or {})))
 
 
 # plain words for the one line (user, 2026-10-31: "state it clearly … fewer words … just main observations"); the popup has the detail
@@ -4544,7 +4551,7 @@ _LB_OTHER_POP = {"values absent": "differs by class (some values are not in ever
                  "one per sample": "not compared (one value per sample ID)", "not assessable": "not compared"}
 
 
-def _lb_other_html(o: dict | None, compact: bool = False) -> str:
+def _lb_other_html(o: dict | None, compact: bool = False, factor_count: int | None = None) -> str:
     """Informational line under the classes: do the factors not picked also differ between the chosen classes (labels_v9.other_factors)?
     'differ by class' = some value not in every class, or different proportions (with the largest gap); 'same in every class' = the same
     proportions; 'not compared' = one value, one value per sample ID, or not reported for every selected sample ID. The counts are in the
@@ -4559,7 +4566,8 @@ def _lb_other_html(o: dict | None, compact: bool = False) -> str:
     F = o["factors"]
     differ = [f for f, x in F.items() if x["state"] in ("values absent", "different")]
     same = [f for f, x in F.items() if x["state"] == "same"]
-    other = [f for f, x in F.items() if x["state"] not in ("values absent", "different", "same")]
+    constant = [f for f, x in F.items() if x["state"] == "one level"]
+    other = [f for f, x in F.items() if x["state"] not in ("values absent", "different", "same", "one level")]
     c = o.get("combined")
     mixed = bool(same) and not differ and c and c["state"] != "same"     # each the same alone, but their combinations differ
 
@@ -4572,8 +4580,20 @@ def _lb_other_html(o: dict | None, compact: bool = False) -> str:
     if same:
         parts.append((f"{len(same)} same in every class" if compact else f"same in every class: {names(same)}")
                      + (" (their combinations differ)" if mixed else ""))
-    if other:
-        parts.append(f"{len(other)} not compared" if compact else f"not compared: {names(other)}")
+    for f in constant:
+        x = F[f]
+        values = {v for counts in (x.get("counts") or {}).values() for v in counts}
+        value = next(iter(values)) if len(values) == 1 else None
+        scope = (f"Of the {factor_count} factors in these sample labels, " if factor_count else "Among the deposited factors, ")
+        parts.append(scope + f"{_e(f)} has the same value"
+                     + (f" “{_e(value)}”" if value is not None else "")
+                     + " for every eligible sample in the selected classes in this data file.")
+    for f in other:
+        x = F[f]
+        if x["state"] == "not assessable":
+            parts.append(f"{_e(f)} is reported for only {x['reported']:,} of {o['selected']:,} eligible samples in the selected classes in this data file.")
+        elif x["state"] == "one per sample":
+            parts.append(f"{_e(f)} has a different value for each eligible sample in the selected classes in this data file.")
 
     def detail(name, x):
         if x["state"] == "not assessable":
@@ -4587,7 +4607,15 @@ def _lb_other_html(o: dict | None, compact: bool = False) -> str:
             cnt = "<div style='color:#51656a'>" + "; ".join(
                 f"{_e(cl)}: " + ", ".join(f"{_e(v)} {n:,}" for v, n in list(vals.items())[:8]) + (" …" if len(vals) > 8 else "")
                 for cl, vals in list(x["counts"].items())[:6]) + (" …" if len(x["counts"]) > 6 else "") + "</div>"
-        return f"<div style='margin-top:3px'><b>{_e(name)}</b>: {_LB_OTHER_POP[x['state']]}{extra}{cnt}</div>"
+        if x["state"] == "one level":
+            vals = {v for counts in (x.get("counts") or {}).values() for v in counts}
+            summary = (f"the same value “{_e(next(iter(vals)))}” for every eligible sample in the selected classes"
+                       if len(vals) == 1 else "the same value for every eligible sample in the selected classes")
+        elif x["state"] == "one per sample":
+            summary = "a different value for each eligible sample in the selected classes"
+        else:
+            summary = _LB_OTHER_POP[x["state"]]
+        return f"<div style='margin-top:3px'><b>{_e(name)}</b>: {summary}{extra}{cnt}</div>"
     pop = (f"<div><b>Do the other factors also differ between your classes?</b> Where they do, a difference between the classes may come "
            f"from them as well. Compared on the {o['selected']:,} sample IDs in the chosen classes (this matrix).</div>"
            + "".join(detail(f, x) for f, x in F.items())

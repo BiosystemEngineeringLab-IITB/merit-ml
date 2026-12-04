@@ -2468,17 +2468,11 @@ def _source_sample_count_notice(source_assessments: dict[str, Any] | None) -> st
     )
 
     tooltip = (
-        "Computed from the deposited files of this study, listed per analysis ID. Sample rows are counted per source as "
-        "deposited (datatable and untarg_data rows; mwTab data-block sample columns); when a matrix lists a sample ID "
-        "more than once, every one is counted and the distinct IDs are given in brackets. "
-        "Tier 1 sample alignment compares the datatable rows of an analysis with the sample columns of the mwTab data "
-        "block of the same analysis: a datatable row is an alignment row only when it has no mwTab column and all of "
-        "its values are zero. A datatable row without an mwTab column that holds measured values is not an alignment "
-        "row. Alignment rows are not counted as datatable samples: sample counts, gates and scores leave them out, and "
-        "the feature-to-sample ratio is computed without them. "
-        + (f"In this study {total_not_qc} of the {total_aligned} alignment rows are not QC-like or blank-like. " if any_alignment else "")
-        + "MERIT-ML scores each source independently and does not merge sources; review the source tabs and choose the "
-        "matrix whose sample coverage and labels match your reuse objective."
+        "Data files for the same analysis contain different numbers of measured sample rows or columns. "
+        "Compare their sample IDs before choosing a file; a count difference alone does not explain why they differ."
+        if not any_alignment else
+        "Some datatable sample rows contain only zeros and have no matching measurement in the mwTab file. "
+        "These rows are excluded from the datatable sample count. Compare sample IDs across the files before choosing one."
     )
     if any_alignment:
         title = "Tier 1 sample alignment"
@@ -2643,8 +2637,10 @@ def _study_header(summary: dict[str, Any]) -> str:
             ann_note += f" {_mini_info_icon(_pill_help, size=11)}"
     if _v9_ann:
         ann_pills_html = _v9_ann
-        ann_note = " " + _mini_info_icon("Named-feature coverage: the share of the data file's features that carry a metabolite name (not "
-                                         "only m/z, retention time or an ID), per analysis and data file, as in the Annotation tab.", size=11)
+        ann_note = " " + _mini_info_icon("Named-feature coverage is the percentage of eligible features with a reported metabolite name. "
+                                         "An m/z value, retention time, NMR bin or generic feature ID alone does not count as a name. "
+                                         "Named features mapped to RefMet is the percentage of those named features with a valid RefMet match. "
+                                         "External IDs, mass/RT information and LC-method context describe the analysis.", size=11)
     ann_row = (
         f"<div class='overview-meta-row' style='display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(19,35,39,.06)'>"
         f"<span style='min-width:160px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#51656a;flex-shrink:0'>Annotations</span>"
