@@ -65,7 +65,7 @@ WORKBENCH_TERMS_URL = 'https://www.metabolomicsworkbench.org/about/termsofuse.ph
 WORKBENCH_SHARING_URL = 'https://www.metabolomicsworkbench.org/data/datasharing.php'
 WORKBENCH_CITE_URL = 'https://www.metabolomicsworkbench.org/about/howtocite.php'
 ISSUES_URL = 'https://github.com/BiosystemEngineeringLab-IITB/merit-ml/issues'
-SOFTWARE_VERSION = 'v2-live-20261204-r23'
+SOFTWARE_VERSION = 'v2-live-20261205-r24'
 CLEAR_CONFIRM = 'Delete all study data and saved assessment checkpoints stored by MERIT-ML in this browser? Downloaded JSON or ZIP files on your computer are not affected.\n[Cancel] [Delete]'
 SUBTITLE = 'Evaluating machine-learning readiness of public tabular metabolomics data from Metabolomics Workbench. Academic research software, free to use.'
 SEARCH_HELP = 'Enter a public study accession such as ST000001. Only public, released studies can be assessed.'
@@ -104,7 +104,7 @@ def global_footer():
     e=html.escape
     return ("<footer class='merit-global-footer' data-notices-version='"+NOTICES_VERSION+"' style='max-width:960px;margin:24px auto;padding:12px;font:12px/1.6 sans-serif;color:inherit'>"
       '<p>Academic research software, free to use. Not affiliated with or endorsed by Metabolomics Workbench or the NIH National Metabolomics Data Repository.</p>'
-      "<p><strong>MERIT-ML v2 · Release "+SOFTWARE_VERSION+" · Browser build 20261204-r31</strong> · <a href='https://github.com/BiosystemEngineeringLab-IITB/merit-ml/commits/main/' target='_blank' rel='noopener noreferrer'>Release history</a></p>"+'<p>'+e(BROWSER_PRIVACY)+'</p><p>Each study keeps the licence declared by Metabolomics Workbench. Provided as is, without warranty. Not for clinical or diagnostic use.</p>'
+      "<p><strong>MERIT-ML v2 · Release "+SOFTWARE_VERSION+" · Browser build 20261205-r32</strong> · <a href='https://github.com/BiosystemEngineeringLab-IITB/merit-ml/commits/main/' target='_blank' rel='noopener noreferrer'>Release history</a></p>"+'<p>'+e(BROWSER_PRIVACY)+'</p><p>Each study keeps the licence declared by Metabolomics Workbench. Provided as is, without warranty. Not for clinical or diagnostic use.</p>'
       "<p><a href='"+WORKBENCH_TERMS_URL+"' target='_blank' rel='noopener noreferrer'>Workbench terms</a> · "
       "<a href='"+WORKBENCH_SHARING_URL+"' target='_blank' rel='noopener noreferrer'>Data sharing policy</a> · "
       "<a href='"+WORKBENCH_CITE_URL+"' target='_blank' rel='noopener noreferrer'>Workbench citation guidance</a> · "

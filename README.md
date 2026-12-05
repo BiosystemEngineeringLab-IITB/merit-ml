@@ -2,9 +2,9 @@
 
 [User manual (HTML)](https://merit-ml.in/live/manual/) · [Download the manual (PDF)](https://merit-ml.in/live/manual/MERIT-ML_User_Manual.pdf)
 
-The 4 December 2026 manual covers every metric, all 13 numerical settings, eight custom alert cut-offs, class/sample/subject edits, downloads, tours and resource messages. The same guide is bundled in this application at `/manual/`, with Markdown and a metrics/settings index, so it can be read locally.
+The 5 December 2026 manual covers every metric, all 13 numerical settings, eight custom alert cut-offs, class/sample/subject edits, downloads, tours and resource messages. The same guide is bundled in this application at `/manual/`, with Markdown and a metrics/settings index, so it can be read locally.
 
-**Release: 4 December 2026 — `v2-live-20261204-r23`.** MERIT-ML assesses public Metabolomics Workbench studies in your browser, using your own computer for the calculations. This Docker distribution contains Python, its dependencies, the interface and the metric implementations. Install Docker once; no separate Python installation is needed.
+**Release: 5 December 2026 — `v2-live-20261205-r24`.** MERIT-ML assesses public Metabolomics Workbench studies in your browser, using your own computer for the calculations. This Docker distribution contains Python, its dependencies, the interface and the metric implementations. Install Docker once; no separate Python installation is needed.
 
 **Guided walkthroughs:** The search page and the first generated report each have a Next/Back tour. Skip or close at any time, or choose “Don’t show tours automatically”. Completion and opt-out are saved in browser storage for that site; subsequent studies and report updates do not restart the tours. “Take a tour” replays them. These preferences are separate for different browsers/origins (including a newly allocated Docker port), and clearing site data resets them. The walkthrough changes no scientific input or result.
 
@@ -31,14 +31,14 @@ Contact: banerjeeshayantan@iitb.ac.in.
 With Docker running, use:
 
 ```sh
-docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs ghcr.io/biosystemengineeringlab-iitb/merit-ml:v2-live-20261204-r23
+docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs ghcr.io/biosystemengineeringlab-iitb/merit-ml:v2-live-20261205-r24
 docker port merit-v2 8791/tcp
 ```
 
 **Linux permissions:** If Docker reports “permission denied”, add `sudo` before each Docker command:
 
 ```sh
-sudo docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs ghcr.io/biosystemengineeringlab-iitb/merit-ml:v2-live-20261204-r23
+sudo docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs ghcr.io/biosystemengineeringlab-iitb/merit-ml:v2-live-20261205-r24
 sudo docker port merit-v2 8791/tcp
 ```
 
@@ -61,7 +61,7 @@ If you have an AMD64 image archive exported from this release, no dependency bui
 
 ```sh
 docker load -i merit-v2-image.tar.gz
-docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs merit-ml:v2-live-20261204-r23
+docker run -d --name merit-v2 --init -p 127.0.0.1::8791 -v merit-v2-studies:/app/runs merit-ml:v2-live-20261205-r24
 docker port merit-v2 8791/tcp
 ```
 
@@ -130,7 +130,7 @@ Bulk assessment and reference updates pause between studies. Repository-scale up
 
 ## Software version and provenance
 
-MERIT-ML v2, release **v2-live-20261204-r23** (4 December 2026); browser build **20261204-r31**. The release is displayed in the application footer and derived download notices. Retain the software release, assessment retrieval time, reference provenance and settings when citing or comparing results. [Commit history](https://github.com/BiosystemEngineeringLab-IITB/merit-ml/commits/main/).
+MERIT-ML v2, release **v2-live-20261205-r24** (5 December 2026); browser build **20261205-r32**. The release is displayed in the application footer and derived download notices. Retain the software release, assessment retrieval time, reference provenance and settings when citing or comparing results. [Commit history](https://github.com/BiosystemEngineeringLab-IITB/merit-ml/commits/main/).
 
 The study ID is the only study-specific information visible to MERIT-ML hosting providers in application/reference requests. MERIT-ML hosting does not receive, store or distribute native Metabolomics Workbench study matrices or sample metadata. Study inputs travel directly from Workbench to your device; measurements, sample and subject identifiers, class labels, edits and assessment results are processed locally and are not uploaded to MERIT-ML hosting. Downloads offered by MERIT-ML contain derived assessments, not native Workbench data. Hosting providers also receive ordinary connection information, including your IP address and browser details.
 

@@ -32,6 +32,7 @@ from merit.utils import is_usable_class_label, normalize_label, sample_is_qc_lik
 from merit.version import __version__ as MERIT_VERSION
 from merit.visit_stats import get_cloudflare_beacon_token
 from merit.guided_tour import tour_html as _guided_tour_html
+from merit.doi_links import canonical_doi as _canonical_doi, project_doi as _project_doi, doi_url as _doi_url
 from merit.acquisition_context_ui import context_html as _acquisition_context_html, overview_html as _acquisition_context_overview_html, derived_context_html as _derived_context_html
 
 
@@ -971,10 +972,8 @@ def _related_publications_html(
             citation = str(publication.get("citation") or "").strip()
             if not citation:
                 continue
-            doi = str(publication.get("doi") or "").strip()
-            doi_url = str(publication.get("doi_url") or "").strip() or (
-                f"https://doi.org/{doi}" if doi else ""
-            )
+            doi = _canonical_doi(publication.get("doi")) or _canonical_doi(citation)
+            doi_url = _doi_url(doi)
             pubmed_id = str(publication.get("pubmed_id") or "").strip()
             pubmed_url = str(publication.get("pubmed_url") or "").strip() or (
                 f"https://pubmed.ncbi.nlm.nih.gov/{pubmed_id}/" if pubmed_id else ""
@@ -1040,9 +1039,16 @@ def _citation_card_html(summary: dict[str, Any], precomputed_root: str | Path) -
     if not isinstance(citation, dict):
         citation = {}
     project_id = str(citation.get("project_id") or "").strip()
-    project_doi = str(citation.get("project_doi") or "").strip()
-    doi_url = str(citation.get("doi_url") or "").strip()
+    project_doi = _project_doi(citation.get("project_doi"))
     related_publications = citation.get("related_publications")
+    publication_dois = {
+        _canonical_doi(p.get("doi")) or _canonical_doi(p.get("citation"))
+        for p in (related_publications or []) if isinstance(p, dict)
+    } if isinstance(related_publications, list) else set()
+    extra_dois = citation.get("other_dois")
+    raw_other_dois = [citation.get("project_doi")] + (extra_dois if isinstance(extra_dois, list) else [])
+    other_dois = sorted({name for raw in raw_other_dois if (name := _canonical_doi(raw))
+                         and name != project_doi and name not in publication_dois})
     verify_button = _verify_workbench_button(study_id)
     project_id_html = (
         f"<strong>{_e(project_id)}</strong>"
@@ -1050,7 +1056,7 @@ def _citation_card_html(summary: dict[str, Any], precomputed_root: str | Path) -
         else "<strong>NA</strong>"
     )
     if project_doi:
-        doi_href = doi_url or f"https://doi.org/{project_doi}"
+        doi_href = _doi_url(project_doi)
         doi_html = (
             f"<a href='{_e(doi_href)}' target='_blank' rel='noopener noreferrer' "
             "style='color:#0d6e6e;font-weight:800;text-decoration:none'>"
@@ -1063,6 +1069,14 @@ def _citation_card_html(summary: dict[str, Any], precomputed_root: str | Path) -
             "MERIT-ML access. This limits automated citation completeness for ML-reuse "
             "reporting. Please verify the current Project DOI status on the original "
             f"Metabolomics Workbench project page. {verify_button} "
+        )
+    if other_dois:
+        doi_sentence += (
+            "The deposited project metadata also contains another DOI, whose relationship to the "
+            "project should be checked before citation: "
+            + ", ".join(f"<a href='{_e(_doi_url(name))}' target='_blank' rel='noopener noreferrer' "
+                        f"style='color:#0d6e6e;font-weight:800;text-decoration:none'>{_e(name)}</a>"
+                        for name in other_dois) + ". "
         )
     related_publications_block = _related_publications_html(related_publications, study_id)
     return (
@@ -9033,10 +9047,11 @@ def _ml_export_citation_metadata(study_id: str) -> dict[str, Any]:
     citation = citation_index.get(study_id, {}) if isinstance(citation_index, dict) else {}
     if not isinstance(citation, dict):
         citation = {}
+    project_doi = _project_doi(citation.get("project_doi"))
     return {
         "project_id": str(citation.get("project_id") or "") or None,
-        "project_doi": str(citation.get("project_doi") or "") or None,
-        "project_doi_url": str(citation.get("doi_url") or "") or None,
+        "project_doi": project_doi or None,
+        "project_doi_url": _doi_url(project_doi) or None,
         "related_publications": citation.get("related_publications") if isinstance(citation.get("related_publications"), list) else [],
     }
 
@@ -9942,7 +9957,7 @@ def _bulk_publication_identifiers(publications: Any) -> tuple[str, str]:
         for publication in publications:
             if not isinstance(publication, dict):
                 continue
-            doi = str(publication.get("doi") or "").strip()
+            doi = _canonical_doi(publication.get("doi")) or _canonical_doi(publication.get("citation"))
             pmid = str(publication.get("pubmed_id") or publication.get("pmid") or "").strip()
             if doi and doi not in dois:
                 dois.append(doi)
@@ -9993,7 +10008,7 @@ def _bulk_provenance_fields(
     publications = citation.get("related_publications") if isinstance(citation.get("related_publications"), list) else []
     pub_doi, pub_pmid = _bulk_publication_identifiers(publications)
     project_id = str(citation.get("project_id") or "").strip()
-    project_doi = str(citation.get("project_doi") or "").strip()
+    project_doi = _project_doi(citation.get("project_doi"))
     return {
         "repository": "Metabolomics Workbench",
         "study_id": sid,

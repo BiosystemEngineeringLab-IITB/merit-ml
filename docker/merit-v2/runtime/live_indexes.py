@@ -3,6 +3,7 @@ import json
 import re
 from pathlib import Path
 from fetch_online import records
+from merit.doi_links import canonical_doi, project_doi, doi_url
 
 
 def section_values(objects, section, key):
@@ -54,8 +55,13 @@ def build(run):
         from live_disease import read as disease_of
         row['disease']=disease_of(live,sid)
         rows.append(row)
-        doi=next(iter(values('PROJECT','DOI')),'')
-        doi=re.sub(r'^https?://(?:dx\.)?doi\.org/','',doi,flags=re.I)
+        # The deposited PROJECT.DOI field occasionally contains a publication
+        # DOI or an escaped URL. Only a unique Workbench dataset DOI is shown
+        # as the Project DOI; the original mwTab field remains in the inputs.
+        raw_project_dois=values('PROJECT','DOI')
+        project_names={name for value in raw_project_dois if (name:=project_doi(value))}
+        doi=next(iter(project_names)) if len(project_names)==1 else ''
+        other_dois=sorted({name for value in raw_project_dois if (name:=canonical_doi(value)) and name != doi})
         project_id=next(iter(values('METABOLOMICS WORKBENCH','PROJECT_ID')),'')
         page=run/'inputs'/sid/'repository_page.html'
         if not project_id and page.exists():
@@ -65,10 +71,10 @@ def build(run):
         publications=[]
         for rawpub in sorted(set(values('PROJECT','PUBLICATIONS')+values('STUDY','PUBLICATIONS'))):
             pm=re.search(r'(?:pubmed/|pubmed\.ncbi\.nlm\.nih\.gov/|PMID\s*:?\s*)(\d+)',rawpub,re.I)
-            dm=re.search(r'\b10\.\d{4,9}/[^\s<>";]+',rawpub)
+            dm=canonical_doi(rawpub)
             publications.append({'citation':rawpub,'pubmed_id':pm[1] if pm else '',
-                                 'doi':dm[0].rstrip('.,)') if dm else ''})
-        citations[sid]={'project_id':project_id,'project_doi':doi,'doi_url':f'https://doi.org/{doi}' if doi else '',
+                                 'doi':dm})
+        citations[sid]={'project_id':project_id,'project_doi':doi,'doi_url':doi_url(doi),'other_dois':other_dois,
                         'related_publications':publications, 'source':'fresh mwTab PROJECT/STUDY fields and verified study-page project ID; no historical citation index'}
         reviewed=Path(__file__).resolve().parent/'assets/reference/design_context_v11_20260601'/f'{sid.lower()}.json'
         p=out/'design_context'/f'{sid.lower()}.json';p.parent.mkdir(exist_ok=True)

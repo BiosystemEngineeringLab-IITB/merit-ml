@@ -848,7 +848,7 @@ Pan-ReDU-derived acquisition evidence is a separate third-party reference input,
 
 Banerjee, S.; Wangikar, P. P. MERIT-ML: A Machine-Learning-Readiness Framework for Tabular Public Metabolomics Data. ChemRxiv 2026. https://doi.org/10.26434/chemrxiv.15004429/v2
 
-Also cite each source study, its publication and Metabolomics Workbench. MERIT software is released under the MIT License; this does not change third-party data terms.
+Also cite each source study, its publication and Metabolomics Workbench. Project DOI links are made from a uniquely identified Workbench dataset DOI. A different DOI in deposited project metadata is shown separately unless it is already linked with a publication; verify what it identifies before citing it. If a Project DOI cannot be identified, check the original Workbench project page. MERIT software is released under the MIT License; this does not change third-party data terms.
 
 ### 24.5 Contact
 
@@ -856,7 +856,7 @@ For software issues or correction and exclusion requests, contact [banerjeeshaya
 
 ### Software release and privacy disclosure
 
-MERIT-ML v2, release **v2-live-20261204-r23**, browser build **20261204-r31** (4 December 2026). The footer identifies the software release; keep it with the retrieval date, reference provenance and settings. The prominent **Privacy and reference inputs** disclosure expands when clicked or activated with the keyboard.
+MERIT-ML v2, release **v2-live-20261205-r24**, browser build **20261205-r32** (5 December 2026). The footer identifies the software release; keep it with the retrieval date, reference provenance and settings. The prominent **Privacy and reference inputs** disclosure expands when clicked or activated with the keyboard.
 
 The study ID is the only study-specific information visible to MERIT-ML hosting providers in application/reference requests. MERIT-ML hosting does not receive, store or distribute native Metabolomics Workbench study matrices or sample metadata. Study inputs travel directly from Workbench to your device; measurements, sample and subject identifiers, class labels, edits and assessment results are processed locally and are not uploaded to MERIT-ML hosting. Downloads offered by MERIT-ML contain derived assessments, not native Workbench data. Hosting providers also receive ordinary connection information, including your IP address and browser details.
 
