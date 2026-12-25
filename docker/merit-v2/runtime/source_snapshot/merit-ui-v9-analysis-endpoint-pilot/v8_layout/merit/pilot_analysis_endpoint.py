@@ -2509,7 +2509,7 @@ def _qc_repro_description(params: dict | None = None) -> str:
             "<a href='https://doi.org/10.1007/s11306-018-1367-3' target='_blank' rel='noopener noreferrer' style='color:#0d6e6e'>doi:10.1007/s11306-018-1367-3</a> "
             "(“RSD … &lt; 20% … or &lt; 30% … depending on the sample type”; adjustable 10–40%). Shown only with at least 3 injections and linear "
             "declared units (a concentration; an intensity, area or count; or normalised, relative or ratio units) without negative values: an RSD is "
-            "unchanged by multiplication by a constant but meaningless on log-scaled or centred values. Per-feature list in the download.</p>")
+            "unchanged by multiplication by a constant but meaningless on log-scaled or centred values.</p>")
 
 
 def _processing_description() -> str:
@@ -2533,7 +2533,7 @@ def _qc_blank_description(params: dict | None = None) -> str:
         f"11 QC ({_e(', '.join(qb.KEYWORDS['qc']))}) and 5 blank ({_e(', '.join(qb.KEYWORDS['blank']))}); qc, nist, ltr and sst do not count "
         "directly after a letter. A keyword in the sample ID decides alone (a blank keyword gives blank-like, any other QC-like); otherwise the factor "
         "values decide the same way. Standard-like positions match no keyword and come only from the curated table. Tier 1 sample alignment rows are "
-        "not measured positions. Details and Examples show where each keyword was found; the download lists every position.</p>"
+        "not measured positions. Details give the counts by place found, and Examples show some of the positions.</p>"
         "<p style='margin:8px 0'><b>Sample table.</b> The cell first counts the sample IDs of the sample table by kind, then the measured "
         "positions, and names controls listed in the table but not measured in this matrix.</p>"
         "<p style='margin:8px 0'><b>Additional sample data.</b> The extra fields of each sample-table line (for example age, batch, run or injection "
@@ -2731,7 +2731,7 @@ def _controls_box(lists: dict | None) -> str:
            "descriptions at the top of the page)",
            "Where the keyword was found (a position can count in both): " + " / ".join(places),
            "These positions are not ML-eligible: they are left out of every sample-level count and score",
-           "Every position of every analysis and endpoint: “download derived summary (ZIP)” beside the heading"]
+           f"Examples show up to {CONTROL_EXAMPLES} positions of each kind"]
     ex = [_control_example(kind, name, x) for kind, name in _CONTROL_NAMES for x in (lists.get(kind) or [])[:CONTROL_EXAMPLES]]
     box = "font-size:.78rem;color:#51656a;margin-top:4px"
     return ("<div class='v9-controls-box' style='display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start'>"
@@ -3024,8 +3024,8 @@ EXPORT_NOTE = ("What this page shows, block by block, with the parameters and sa
                "combined), 'structural_analysis_endpoint', the Analytical QC blocks ('analytical_*'), 'annotation_per_matrix', 'label_structure' "
                "(with the class definition in force), 'ml_task_readiness' (class separability on those classes), 'metadata_fair_per_analysis', and per matrix in 'overview_scores' a 'readiness' entry (analytical review alerts, cross-validation sample counts under the classes in force, and the summary label shown on the page; nothing combined; 'overview_scores.readiness_settings' gives the alert percentiles, folds, classes, every cut-off and the reference version they were computed with; the previous scheme's overall score, band and gates are not included). Scores run from 0 to 100 and higher is better for ML, "
                "except class separability, where higher means stronger local separation of the chosen classes (not an accuracy estimate); "
-               "informational blocks have no score. Long feature and sample lists are not included: use 'download derived summary (ZIP)' beside a "
-               "block heading. The remaining fields summarise the study's assessment settings.")
+               "informational blocks have no score. Long feature and sample lists are not "
+               "included. The remaining fields summarise the study's assessment settings.")
 
 
 # ---------------------------------------------------------------------------
@@ -3538,13 +3538,13 @@ def _low_information_description(params: dict | None = None) -> str:
         "Package. <i>Journal of Statistical Software</i> 2008;28(5):1–26, Section 3 (Data preparation), pp. 3–4, "
         f"{_KUHN_DOI}, which suggests 20 and 20%; MERIT uses the defaults of the caret function nearZeroVar (19 and 10%), adjustable in the "
         "parameter panel. The rule counts values only, so it works alike on raw, normalised and log-scaled data. Cells show the repeated value "
-        "(“0” usually means not detected); flagged features are in the download.</p>"
+        "(“0” usually means not detected); Examples name up to five flagged features.</p>"
         "<p style='margin:8px 0'>Why it matters: a feature that hardly varies cannot help a classifier, can become constant inside a "
         "cross-validation fold and break per-feature scaling (LDA, SVM, k-nearest neighbours), and in numbers often signals a conversion or "
         "detection problem. It differs from missingness, which asks whether a value is a measurement; a column of zeros counts in both.</p>"
         "<p style='margin:8px 0'><b>Caution, not scored: very small relative spread.</b> Values such as 99.1, 99.2, 99.3 all differ and are not "
         f"flagged above; an amber note counts the unflagged features with a CV (SD ÷ mean) below {li.cv_pct(params):g}%: often internal "
-        "standards or rounded values, sometimes tightly regulated metabolites (names in the download). Checked only for linear declared units "
+        "standards or rounded values, sometimes tightly regulated metabolites. Checked only for linear declared units "
         "without negative values, since on log-scaled values 6–8% of features fall below 1% from the log alone; otherwise the cell says why "
         "(“CV not checked: …”). Adjustable 0.1–5%.</p>")
 
@@ -3649,7 +3649,7 @@ def _low_information_cell(ep: dict) -> str:
         caution = _note(f"{k:,} feature{'s vary' if k != 1 else ' varies'} by less than {cvr['cv_pct']:g}% (CV)",
                         "For example internal standards or fixed or rounded values; sometimes tightly regulated metabolites. "
                         "Many such features in one matrix can mean the values are log-scaled although the declared units are not. "
-                        "Not scored; check before use. Names in the download.")
+                        "Not scored; check before use.")
     return (f"<td class='v9-lowinfo-cell' data-score='{r['score']:.4f}' data-flagged='{r['flagged']}' data-judged='{r['judged']}' "
             f"data-cv-below='{cvr.get('features_below', '') if cvr.get('checked') else ''}' style='{_TD}'>{head}{body}{caution}{details}</td>")
 
@@ -3714,7 +3714,7 @@ def _redundancy_description(params: dict | None = None) -> str:
         "choice ambiguous, because one of several correlated features is picked arbitrarily; in metabolomics they often come from isotopes, adducts "
         "or fragments of one metabolite, or a metabolite reported twice. Source of the rule and the 0.90 default: Kuhn M. Building Predictive "
         f"Models in R Using the caret Package. <i>Journal of Statistical Software</i> 2008;28(5):1–26, Section 3 (Data preparation), pp. 4–5, {_KUHN_DOI}. "
-        "Details gives the pairs above the cut-off and the largest linked group; the download lists every redundant feature with its partner.</p>")
+        "Details gives the pairs above the cut-off and the largest linked group; Examples show up to five of the strongest pairs.</p>")
 
 
 @_memo
@@ -3830,7 +3830,7 @@ def _light(block: dict | None) -> dict | None:
                 ep.pop(k, None)
             if isinstance(ep.get("cv"), dict):
                 ep["cv"].pop("features", None)
-    block["full_lists"] = "not in the page; use 'download derived summary (ZIP)' beside the metric heading (built on request, not stored)"
+    block["full_lists"] = "not in the page and not in the downloads, which hold derived scores and counts only"
     return block
 
 
@@ -3929,7 +3929,7 @@ def _outliers_description(params: dict | None = None) -> str:
         "collapse, and Details says so.</p>"
         "<p style='margin:8px 0'>Why it matters: one extreme sample can dominate scaling, principal components and small-sample models, and often "
         "signals a failed injection, a dilution or loading error, or a mislabelled sample. It can also be real biology, so it is reported, not "
-        "removed; Examples and the download give each outlier's median and the fence it crosses.</p>")
+        "removed; Examples give the median of an outlier and the fence it crosses.</p>")
 
 
 @_memo
@@ -4046,8 +4046,8 @@ def annotation_description() -> str:
         "distinct RefMet names; features sharing one are listed under Repeated feature names.</p>"
         "<p style='margin:8px 0'><b>Metabolite classes.</b> Informational: the share of each RefMet super class among the mapped features, one "
         "bar per matrix (one colour per class across the study; the seven largest classes named, the rest Other), from the RefMet reference table "
-        "of Metabolomics Workbench. It shows what the panel covers, for example mostly lipids; counts are in Details, main and sub classes in the "
-        "download.</p>"
+        "of Metabolomics Workbench. It shows what the panel covers, for example mostly lipids; counts, and the number of main and sub "
+        "classes, are in Details.</p>"
         "<p style='margin:8px 0'><b>Repeated feature names.</b> Informational. First, labels that occur more than once in the matrix, compared "
         "as whole deposited strings in the same written form (for named features a “.1” or “(2)” suffix is ignored); labels that differ otherwise, "
         "such as by an RT tag (“@10.47”), an ion or an isotope label, are different strings. Second, different labels that share one RefMet name "
@@ -4055,8 +4055,7 @@ def annotation_description() -> str:
         "make feature identity ambiguous (tools rename such columns silently, for example “name.1”, and they collide when matrices are joined), "
         "and features sharing a name must be combined or one chosen before cross-study alignment. Both can be genuine separate measurements "
         "(isomers, ions); check before merging.</p>"
-        "<p style='margin:8px 0 0'>Per-feature lists (unmapped names with the reason, mapped names with their classes, every repeated group) are "
-        "in the download beside each block heading.</p>")
+        "<p style='margin:8px 0 0'>Examples show some of the unmapped names and repeated groups; full per-feature lists are not provided.</p>")
 
 
 @_memo
@@ -4196,7 +4195,7 @@ def _classes_cell(ep: dict, colours: dict | None = None) -> str:
     sw = lambda n: (f"<span style='display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;"
                     f"background:{(colours or {}).get(n, _CLASS_OTHER)}'></span>")
     det = [f"{sw(n)}{_e(n)}: {c:,} ({100 * c / k['features']:.0f}%)" for n, c in sup]
-    det.append(f"Main classes: {len(k['main']):,} · sub classes: {k['sub_count']:,} (in the download)")
+    det.append(f"Main classes: {len(k['main']):,} · sub classes: {k['sub_count']:,}")
     if k["without_class"]:
         det.append(f"RefMet name not found in the RefMet table: {k['without_class']:,}")
     return (f"<td class='v9-annclass-cell' data-classes='{len(sup)}' style='{_TD}'>"
@@ -4276,8 +4275,8 @@ def annotation_panel(study_id: str, params: dict | None = None, overrides: dict 
                                 "one (listed under Repeated feature names). Examples lists names without a RefMet name.", _refmet_cell)
             + _annotation_block(study_id, "v9-annclass", "Metabolite classes", f"Informational · {SPAN_DIR}no better or worse direction</span>",
                                 "Share of each RefMet super class among the features with a RefMet name; one colour per class for the whole study, "
-                                "the seven largest classes named and the rest grouped as Other. Hover a segment for its count; Details lists every class "
-                                "(main and sub classes in the download).", _classes_cell)
+                                "the seven largest classes named and the rest grouped as Other. Hover a segment for its count; Details lists every super class "
+                                "and gives the number of main and sub classes.", _classes_cell)
             + _annotation_block(study_id, "v9-annrep", "Repeated feature names", f"Informational · {SPAN_DIR}no better or worse direction</span>",
                                 "Two kinds of repetition: deposited labels that occur more than once, compared as whole strings; and different labels "
                                 "that share one RefMet name (for example one metabolite at several retention times, “Oxymesterone@10.47” and "
@@ -4291,7 +4290,7 @@ def export_annotation_block(study_id: str) -> dict | None:
     return {"schema": "merit.annotation_analysis_endpoint.pilot.v1", "scored": ["coverage", "refmet"], "informational": ["classes", "repeats"],
             "note": "per matrix: named-feature coverage = named / eligible features (Text S3 classifier); RefMet mapping = named features with a "
                     "RefMet name / named features (repository records of the analysis, Text S10 name form); classes from the RefMet reference table of Metabolomics Workbench; "
-                    "repeated names among eligible features. Independent of samples. Per-feature lists: 'download the full list' in the tab.",
+                    "repeated names among eligible features. Independent of samples.",
             "analyses": [{"analysis_id": a["analysis_id"], "endpoints": {k: ({"availability": "valid", **{x: y for x, y in a["endpoints"][k]["rec"].items() if x != "file"}}
                                                                              if "rec" in a["endpoints"][k] else {"availability": a["endpoints"][k]["availability"]})
                                                                          for k, _ in SOURCES}} for a in study]}
@@ -4774,10 +4773,6 @@ def ml_description(params: dict | None = None) -> str:
         f"means no local separation. Not assessed when a class has fewer than k − θ + 1 = {k - theta + 1} samples (such a sample cannot have "
         "enough neighbours of its own class), or with fewer than two classes. k and θ (0 ≤ θ ≤ k/2) are set in the parameter panel. Oh "
         "found 1 − R correlated with the accuracy of k-NN, neural-network and SVM classifiers on ten datasets (0.93, 0.87, 0.91).</p>"
-        "<p style='margin:8px 0'><b>Not shown, in the download.</b> The share of each class's samples outside an overlap area, 1 − R(C), "
-        "with its own chance level; the most overlapping pair of classes (Oh, eqs. 14–15); samples surrounded by another class (all k "
-        "neighbours in other classes: a possible label issue or sample swap). They are computed for every matrix and kept in the download, "
-        "not shown here, to keep the table readable.</p>"
         "<p style='margin:8px 0'><b>p/n ratio</b> (informational): the number of features divided by the number of samples in the chosen "
         "classes, as in Figure S7. Above 1 there are more features than samples. <b>Subjects</b> (informational): subject IDs as deposited or "
         "edited, how many are distinct, the most shared one, and how many carry several sample IDs or span several classes. When subject IDs "

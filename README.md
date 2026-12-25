@@ -2,7 +2,7 @@
 
 [User manual (HTML)](https://merit-ml.in/live/manual/) · [Download the manual (PDF)](https://merit-ml.in/live/manual/MERIT-ML_User_Manual.pdf)
 
-The 5 December 2026 manual covers every metric, all 13 numerical settings, eight custom alert cut-offs, class/sample/subject edits, downloads, tours and resource messages. The same guide is bundled in this application at `/manual/`, with Markdown and a metrics/settings index, so it can be read locally.
+The 25 December 2026 manual covers every metric, all 13 numerical settings, eight custom alert cut-offs, class/sample/subject edits, downloads, tours and resource messages. The same guide is bundled in this application at `/manual/`, with Markdown and a metrics/settings index, so it can be read locally.
 
 **Release: 5 December 2026 — `v2-live-20261205-r24`.** MERIT-ML assesses public Metabolomics Workbench studies in your browser, using your own computer for the calculations. This Docker distribution contains Python, its dependencies, the interface and the metric implementations. Install Docker once; no separate Python installation is needed.
 

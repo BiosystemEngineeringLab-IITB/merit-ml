@@ -2,7 +2,7 @@
 
 **Evaluating ML readiness in tabular metabolomics datasets from Metabolomics Workbench**
 
-**Updated 30 November 2026.** Use this guide to assess a public Metabolomics Workbench study, understand its results and adjust the settings for your classification task.
+**Updated 25 December 2026.** Use this guide to assess a public Metabolomics Workbench study, understand its results and adjust the settings for your classification task.
 
 MERIT-ML means *Metabolomics Evaluation of Readiness and Interoperability of Tabular Data for Machine Learning*. Open [MERIT-ML](https://merit-ml.in/) to assess a public Metabolomics Workbench study, or use the [Docker application and source code](https://github.com/BiosystemEngineeringLab-IITB/merit-ml) on your own computer. MERIT-ML is independent of Metabolomics Workbench.
 
@@ -90,7 +90,7 @@ Its analysis cards explain, where applicable:
 - missing and zero categories, low-information features, redundancy and sample-median outliers, with the supporting burdens and active settings;
 - QC reproducibility, unit/scale cautions, subject sharing, batch-like evidence and important restrictions where available;
 - task-dependent feature-association results, actual test names or the reason no test ran;
-- practical review guidance and source-matrix downloads.
+- practical review guidance.
 
 The narrative follows **applied** settings, classes and edits. A control you have changed but not applied is not yet the active assessment. No eligible samples, no samples in selected classes, unavailable checks and calculations that could not be recomputed are stated explicitly. The text must not be read as four passing checks when only one was assessed.
 
@@ -253,7 +253,7 @@ Analytical QC contains **five scored items**: Missing entries and zeros, Low-inf
 
 The panel counts measured positions, eligible positions, QC-like, blank-like and standard-like positions, Tier 1 alignment, and edited exclusions/set-aside positions per matrix. It also distinguishes controls declared in the sample table from controls actually measured in this endpoint, including **Not measured here**. Sample-table counts and measured-position counts are different quantities.
 
-The default keyword rule searches sample IDs and **factor values**, not factor names. A keyword in the sample ID decides before a keyword in factor values; blank matches take precedence over QC matches. The curated correction can override a keyword or supply a documented additional QC, blank or standard. Every position with that sample ID follows its per-analysis identity rule; a sample can have a different alignment/measurement status in another matrix. Details give keyword, location, source label and curated evidence. The QC keyword set is `qc`, `nist`, `ltr`, `sst`, `pool`, `reference`, `quality control`, `pooled qc`, `system suitability`, `calibration standard` and `drift`. The blank set is `blank`, `solvent`, `process blank`, `method blank` and `reagent blank`. Matching is case-insensitive; qc/nist/ltr/sst do not match immediately after a letter. Names alone do not verify material or injection type. Full lists are downloadable; a short on-page example list need not display every ID.
+The default keyword rule searches sample IDs and **factor values**, not factor names. A keyword in the sample ID decides before a keyword in factor values; blank matches take precedence over QC matches. The curated correction can override a keyword or supply a documented additional QC, blank or standard. Every position with that sample ID follows its per-analysis identity rule; a sample can have a different alignment/measurement status in another matrix. Details give keyword, location, source label and curated evidence. The QC keyword set is `qc`, `nist`, `ltr`, `sst`, `pool`, `reference`, `quality control`, `pooled qc`, `system suitability`, `calibration standard` and `drift`. The blank set is `blank`, `solvent`, `process blank`, `method blank` and `reagent blank`. Matching is case-insensitive; qc/nist/ltr/sst do not match immediately after a letter. Names alone do not verify material or injection type. The page shows a short list of examples, not every ID; full ID lists are not exported.
 
 ### 8.2 QC reproducibility: median QC RSD
 
@@ -263,7 +263,7 @@ QC-like positions are grouped by deposited material label, or by sample ID when 
 
 For each feature, detected means a finite **non-zero** value. Detection percentage = detected injections / injections × 100. RSD = `100 × sample SD / mean` over the detected values, with SD using `ddof = 1` and at least two detected values. The headline median RSD uses only features detected in **more than 70%** of injections.
 
-A passing feature has detection >70% **and** RSD strictly below the selected cut-off, default **20%**, adjustable **10–40%** in steps of 1. Exactly 70% detection or an RSD equal to the cut-off does not pass. Changing the RSD cut-off changes passing/failing counts, not the headline median calculation. Details/downloads give material, injections, detected coverage, per-feature RSD and detection/RSD failure counts. Repeated IDs alone do not establish that they are the appropriate QC replicates.
+A passing feature has detection >70% **and** RSD strictly below the selected cut-off, default **20%**, adjustable **10–40%** in steps of 1. Exactly 70% detection or an RSD equal to the cut-off does not pass. Changing the RSD cut-off changes passing/failing counts, not the headline median calculation. Details and examples give material, injections, detected coverage, per-feature RSD and detection/RSD failure counts. Repeated IDs alone do not establish that they are the appropriate QC replicates.
 
 ### 8.3 Processing evidence
 
@@ -307,7 +307,7 @@ Higher = fewer judged features flagged by this rule. **Examples** shows up to fi
 
 This belongs beside Low-information features but is **not scored**. Among features not already flagged, CV = `100 × sample SD / mean`, with at least three numeric values, positive mean and SD `ddof = 1`. It is considered only for declared concentration/amount or intensity/area/count units with no negative values. It is not interpreted on log-indicated, normalised, other/mixed or undeclared units.
 
-The caution counts features with CV **below** C, default 1%, adjustable 0.1–5% in steps of 0.1. These can be internal standards, rounded/fixed quantities or genuinely stable metabolites. The value is not proof of a defect. Changing C does not change the low-information score or analytical alert; the full low-information download also includes the caution features.
+The caution counts features with CV **below** C, default 1%, adjustable 0.1–5% in steps of 0.1. These can be internal standards, rounded/fixed quantities or genuinely stable metabolites. The value is not proof of a defect. Changing C does not change the low-information score or analytical alert; the page shows how many caution features there are.
 
 ### 9.4 Redundant features
 
@@ -319,7 +319,7 @@ The threshold c defaults to **0.90**, adjustable **0.80–0.99** in steps of 0.0
 
 The **fast caret-style selection** flags, for each exceeding pair, the member with the larger mean absolute correlation across the evaluated features; its documented tie rule resolves equal means. A feature selected by multiple pairs is counted once. Mean correlations are not iteratively recalculated after each removal. Score = `100 × (1 − flagged features / evaluated features)`. Removing the flagged set leaves no evaluated pair above the threshold, but the set is not guaranteed to be the smallest possible removal set.
 
-Higher = fewer features selected for removal by this rule. The count of correlated **pairs**, count of **flagged features**, and largest **connected group** are different. Connected does not mean every member is correlated above the threshold with every other member. Examples show up to five strongest pairs; downloads include flagged features with strongest partners and the exceeding pairs for all analyses/endpoints. A small-sample caution is shown at 10–19 eligible samples; this does not alter the score. Changing low-information settings can change which features are evaluated for redundancy. Changing labels/subject confirmation alone should not recalculate a different label-independent result.
+Higher = fewer features selected for removal by this rule. The count of correlated **pairs**, count of **flagged features**, and largest **connected group** are different. Connected does not mean every member is correlated above the threshold with every other member. Examples show up to five strongest pairs; the full list of pairs is not exported. A small-sample caution is shown at 10–19 eligible samples; this does not alter the score. Changing low-information settings can change which features are evaluated for redundancy. Changing labels/subject confirmation alone should not recalculate a different label-independent result.
 
 Redundancy is method-dependent: correlated ions, isotopes or biochemical signals need not prevent predictive modelling. Review dimensionality, model choice, interpretation and feature selection rather than treating an alert as a universal exclusion.
 
@@ -329,7 +329,7 @@ For each eligible position, take the median of its numeric feature values, **inc
 
 Let Q1 and Q3 be the quartiles of the position medians and IQR = Q3 − Q1. A position is flagged when its median is **below** `Q1 − a × IQR` or **above** `Q3 + a × IQR`. The multiplier a is **1.5** by default, adjustable **1.0–3.0** in steps of 0.1. Values equal to a fence are not outliers. With IQR = 0 the fences collapse; the report states this rather than assuming no outlier is possible.
 
-Score = `100 × (1 − flagged positions / positions with a numeric median)`. Higher = fewer medians outside the selected fences. Details give evaluated positions, missing medians, quartiles, IQR, fences, IDs, medians, side of fence and examples; source-labelled details are available on screen; the download contains derived summary results. A repeated ID can occupy several tested positions, so an ID alone is not necessarily one unique observation. The matrix export's position field helps locate the deposited row/column.
+Score = `100 × (1 − flagged positions / positions with a numeric median)`. Higher = fewer medians outside the selected fences. Details give evaluated positions, missing medians, quartiles, IQR, fences, IDs, medians, side of fence and examples; source-labelled details are available on screen; the download contains derived summary results. A repeated ID can occupy several tested positions, so an ID alone is not necessarily one unique observation.
 
 The test concerns **sample medians only**. A biologically unusual multivariate feature profile can pass; zeros or sample-amount differences can change medians. Do not automatically discard every flagged sample or interpret 100 as no possible outlier.
 
@@ -375,7 +375,7 @@ There are **two scored items**, with name/mapping/class/repetition evidence. The
 
 Score = `100 × named matrix features / eligible feature labels`. Feature labels are processed by the priority-ordered classifier. Named features include supported named/name-resolved categories. Features without a reported metabolite name include unresolved identifiers, class-level/tentative labels, formulae, m/z–RT, m/z-only, NMR bins, generic feature IDs and unknown labels. Empty/artifact/sample-metadata/protein labels and recognised malformed matrices are excluded according to the implemented rules.
 
-The score is not assessed if no eligible feature remains. Counts of every category and exclusions, with examples, remain visible or downloadable. This annotation denominator differs from all deposited feature positions used by cell-based QC. Sample eligibility or class edits do not rename features or change the annotation calculation.
+The score is not assessed if no eligible feature remains. Counts of every category and exclusions, with examples, remain visible on screen. This annotation denominator differs from all deposited feature positions used by cell-based QC. Sample eligibility or class edits do not rename features or change the annotation calculation.
 
 ### 11.2 Named features mapped to RefMet
 
@@ -387,7 +387,7 @@ Details show mapped/unmapped/conflicting counts, reasons and examples, distinct 
 
 ### 11.3 Metabolite classes and repeated feature names
 
-The metabolite-class block summarises RefMet superclasses; main/subclass information and per-feature assignments are in downloads. Classification coverage is limited by the available mapping/reference data, and a superclass is not a confirmed pathway result.
+The metabolite-class block summarises RefMet superclasses; Details give the number of main classes and subclasses; per-feature assignments are not exported. Classification coverage is limited by the available mapping/reference data, and a superclass is not a confirmed pathway result.
 
 Repeated feature labels are grouped using normalised label keys; supported duplicate suffixes such as `.1` or `(2)` are ignored for named features. Otherwise an RT, ion or isotope suffix can distinguish labels. The block also identifies different labels sharing one RefMet name. Neither a repeated label nor a shared RefMet term proves an accidental duplicate analyte. Examples, group sizes and full JSON lists are provided. These counts do not enter either annotation score.
 
@@ -417,7 +417,7 @@ These results use the selected classes. Separability is the section's one scored
 
 ### 13.1 Class separability
 
-Features are internally converted to average ranks across measured positions, with missing entries assigned the feature's mean rank, then centred and scaled per feature. Constant/no-variation features contribute no rank separation. Repeated positions of a sample ID are averaged into one profile. Distances are Euclidean on these profiles. This internal representation supports unit-agnostic comparisons; it is not an imputation/normalisation recommendation or a transformation of the exported deposited matrix.
+Features are internally converted to average ranks across measured positions, with missing entries assigned the feature's mean rank, then centred and scaled per feature. Constant/no-variation features contribute no rank separation. Repeated positions of a sample ID are averaged into one profile. Distances are Euclidean on these profiles. This internal representation supports unit-agnostic comparisons; it is not an imputation/normalisation recommendation or a transformation of the deposited matrix.
 
 Let K be the **number of nearest neighbours** (default 7) and θ the overlap threshold (default 3). For each class c, R(c) is the share of its samples with **more than θ** of the K neighbours belonging to other classes. Score = `100 × mean over classes of (1 − R(c))`. Every class gets equal weight. Higher means stronger local separation under the current labels; it is not cross-validated model accuracy.
 
@@ -447,7 +447,7 @@ With real subject IDs confirmed:
 
 For each feature, displayed medians and counts use exactly the subjects/observations retained by that feature's test, not every subject in the original table. Partial subject coverage, no complete pairs/blocks, too few non-zero differences, constant data or unsupported repeated designs have explicit reasons. Confirmation can reduce the assessable set rather than improve a score.
 
-P-values for the tested features are adjusted by **Benjamini–Hochberg**. q defaults to **0.05**, adjustable **0.01–0.20** in steps of 0.01. Changing q changes the significance criterion and can change paired-test minimum support; it does not change class separability or the analytical alerts. Interpret two-class direction from the displayed class names/medians; a multiclass association need not have one meaningful up/down direction. Examples are limited; the strongest stored/available results and downloadable evidence should not be mistaken for every possible biomarker.
+P-values for the tested features are adjusted by **Benjamini–Hochberg**. q defaults to **0.05**, adjustable **0.01–0.20** in steps of 0.01. Changing q changes the significance criterion and can change paired-test minimum support; it does not change class separability or the analytical alerts. Interpret two-class direction from the displayed class names/medians; a multiclass association need not have one meaningful up/down direction. Examples are limited; the strongest results shown should not be mistaken for every possible biomarker.
 
 ### 13.4 Features per sample and subject information
 
@@ -681,7 +681,7 @@ Use this checklist to find each metric and its supporting information. Some rows
 | Thirteen numerical settings, bounds, steps and dependencies | Interface / informational | 14 |
 | Eight custom score cut-offs, fallbacks and precedence | Interface / informational | 14.1 |
 | Reference-based alerts, strict comparisons, ties and custom cut-offs | Interface / informational | 15 |
-| Assessment JSON, matrices, full-position exports and feature/evidence lists | Interface / informational | 16 |
+| Assessment JSON and ZIP, excluded source content and reproducibility | Interface / informational | 16 |
 | Bulk validation/statuses, individual interactive reports and expiry | Interface / informational | 17 |
 | Local memory/time settings and automatic choice of address | Interface / informational | 17.2–17.3 |
 | Browser per-matrix guards, downloads, checkpoints and omissions | Interface / informational | 18 |
