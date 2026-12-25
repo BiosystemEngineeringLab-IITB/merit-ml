@@ -1,6 +1,6 @@
 // Acceptance stays on this device; no acknowledgement is uploaded.
 (function(){
- const VERSION='2026-12-02-1',KEY='merit-terms-acceptance',RELEASE='v2-live-20261202-r22';let resolve,accepted=false;
+ const VERSION='2026-12-02-1',KEY='merit-terms-acceptance',RELEASE='v2-live-20261225-r25';let resolve,accepted=false;
  window.__meritConsent=new Promise(r=>resolve=r);
  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');accepted=saved?.terms_version===VERSION;}catch{}
  if(accepted){resolve();return;}

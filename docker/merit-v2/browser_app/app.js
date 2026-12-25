@@ -1,18 +1,17 @@
-// MERIT-ML Live, page side. The calculation runs in worker.js; this page shows progress, the estimate, the report, and sends the
+// MERIT-ML Live, page side. The calculation runs in worker.js; this page shows progress, memory limits, the report, and sends the
 // report's forms and downloads (built for the 8791 server) to the worker instead of a server.
 const $ = id => document.getElementById(id);
-const STAGES = [['bootstrap', 'Reading the files', .03], ['metadata', 'Study metadata', .007], ['controls', 'QC and blank samples', .001],
-  ['missingness', 'Missing entries and zeros', .015], ['scale', 'Measurement scale', .11], ['low_information', 'Low-information features', .10],
-  ['redundancy', 'Redundant features', .39], ['outliers', 'Outlier samples', .08], ['qc_reproducibility', 'QC reproducibility', .03],
-  ['annotation', 'Annotation', .03], ['refmet_lookup', 'RefMet names', .001], ['labels', 'Class labels', .001],
-  ['separability', 'Class separability', .09], ['extra_evidence_and_readiness', 'FAIR evidence and readiness', .025],
-  ['live_context_and_indexes', 'Study summary', .08]];
-const TOTAL = STAGES.reduce((s, x) => s + x[2], 0);
-let worker, config, job = null, run = null, sid = null, est = null, t0 = 0, done = new Set(), now = null, block = 0, tick = null, wake = null,
-  finished = null,                // seconds the finished calculation took; the bar then shows 100% and stops
+const STEP_NAMES = {
+  cross_endpoint: 'Comparing data sources', metadata: 'Study metadata', controls: 'QC and blank samples',
+  missingness: 'Missing entries and zeros', scale: 'Measurement scale', low_information: 'Low-information features',
+  redundancy: 'Redundant features', outliers: 'Outlier samples', qc_reproducibility: 'QC reproducibility',
+  annotation: 'Annotation', refmet_lookup: 'RefMet names', labels: 'Class labels', separability: 'Class separability',
+  extra_evidence_and_readiness: 'FAIR evidence and readiness', live_context_and_indexes: 'Study summary'
+};
+let worker, config, job = null, run = null, sid = null, est = null, done = new Set(), now = null, wake = null,
+  finished = false, totalSteps = 0,
   fetchedAt = null;               // when the download from Metabolomics Workbench finished (UTC), shown on the report as on 8791
 const pending = new Map(); let nextId = 1,readyWaiter=null,autoStarted=false,usedStudy=false;
-const fmt = s => s < 90 ? Math.round(s) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(1) + ' h';
 
 async function boot() {
   await window.__meritConsent;
@@ -37,13 +36,12 @@ function startWorker(resume=false) {
 
 function onMessage(ev) {
   const m = ev.data;
-  if (m.type === 'status') { show(m.text); if (!job) $('engine').textContent = m.text; }
+  if (m.type === 'status') { show(m.text.replace(' (large files can take a few minutes)', '')); if (!job) $('engine').textContent = m.text; }
   if (m.type === 'ready') { $('go').disabled = !!job&&!finished; $('engine').textContent = 'Ready';if(readyWaiter){readyWaiter();readyWaiter=null;return;}
     if(!autoStarted&&(window.__meritQueuedStudy||new URLSearchParams(location.search).get('study_id'))){autoStarted=true;if(window.__meritQueuedStudy){$('sid').value=window.__meritQueuedStudy;delete window.__meritQueuedStudy;}$('start').requestSubmit();} }
   if (m.type === 'gate') return gate(m.check);
   if (m.type === 'estimate') return estimate(m);
   if (m.type === 'stage') return stage(m.record);
-  if (m.type === 'block') { block = m.blocks ? m.blocks_done / m.blocks : 0; return paint(); }
   if (m.type === 'computed') return computed(m);
   if(m.type==='task-result'||m.type==='catalog-result'){const p=pending.get(m.id);pending.delete(m.id);return p&&p.resolve(m);}
   if(m.type==='active'){lastActive=m.task;return;}
@@ -60,10 +58,10 @@ function show(text, cls = '') { $('status').hidden = false; $('statusText').clas
 function begin(id) {
   if (!/^ST\d{6}$/.test(id)) {show('Enter a public study ID such as ST000001.','warn');return;}
   if(reportWait){reportWait.resolve();reportWait=null;}$('report-status').hidden=true;document.body.classList.remove('report-ready');document.body.classList.add('assessment-active');window.scrollTo(0,0);show('Starting '+id+'…');
-  for(const p of pending.values())p.reject(Error('Replaced by another study'));pending.clear();clearInterval(tick);
+  for(const p of pending.values())p.reject(Error('Replaced by another study'));pending.clear();
   sid = id;                       // any text goes to the public-study check, which explains an ID that is not a public Workbench study
   job = 'job-' + new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14) + '-' + Math.random().toString(16).slice(2, 10);
-  done = new Set(); now = null; block = 0; est = null; run = null; finished = null; fetchedAt = null;
+  done = new Set(); now = null; totalSteps = 0; est = null; run = null; finished = false; fetchedAt = null;
   $('report').hidden = true; $('estimate').hidden = true; $('progress').hidden = true; $('startCalc').hidden = true;
   $('cancel').hidden = false; $('go').disabled = true;
   history.replaceState(null, '', '?study_id=' + encodeURIComponent(id));
@@ -122,26 +120,32 @@ function estimate(m) {
   const long = est.seconds_mid > 900;
   $('estimate').innerHTML = `<p style="margin:0">Downloaded <b>${sid}</b>: ${est.matrices.length} matrices (a position is one sample row of a datatable or untarg_data file, or one sample column of an mwTab data block).</p>
     <table class="est">${rows}</table>${skipText}
-    <p>Estimated time on this device: <b>${fmt(est.seconds_low)} to ${fmt(est.seconds_high)}</b> (most likely about ${fmt(est.seconds_mid)}).</p>
-    ${long ? '<p class="warn">This is a long calculation. Keep this tab open and the computer awake; you can cancel at any time.</p>' : ''}`;
+    ${long ? '<p class="warn">Keep this tab open and the computer awake. You can cancel at any time.</p>' : ''}`;
   $('cancel').hidden = false;
   show('Ready to calculate ' + sid + '.');
   if (long || skipped.length) { $('startCalc').hidden = false; $('cancel').hidden = true; $('go').disabled = false; } else compute();
 }
 
 async function compute() {
-  const computingJob=job;
+  const computingJob=job, heading='Assessing ' + sid + '…';
   $('startCalc').hidden = true; $('progress').hidden = false;
-  $('stages').innerHTML = STAGES.map(s => `<li data-k="${s[0]}">${s[1]}</li>`).join('')+'<li data-k="render_report">Generating report</li>';
-  t0 = performance.now(); finished = null; tick = setInterval(paint, 1000);
+  totalSteps = 0; finished = false;
+  showProgress(0, 'Preparing study files…');
   try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
-  show('Calculating ' + sid + ' in your browser…');
+  show(heading);
   try{
     let answer=await rpc('task-init',{run}),previous=null;
     while(answer.tasks.length&&job===computingJob){
       const task=answer.tasks[0],scope=task.analysis+':'+task.endpoint;
+      // Reading files can add more matrices. Only count steps once discovery is over.
+      if (task.stage !== 'materialize' && task.stage !== 'bootstrap') {
+        if (!totalSteps) totalSteps = answer.tasks.length + 1; // Include the report.
+        const matrix = task.analysis ? ' · ' + task.analysis + ' / ' + task.endpoint : '';
+        showProgress(totalSteps - answer.tasks.length - 1, (STEP_NAMES[task.stage] || task.stage) + matrix);
+      }
       // Reset the calculation heap between matrices. Files are restored as read-only Blobs.
       if(previous!==null&&previous!==scope&&answer.heap_bytes>(est.budget_mb*2**20*.8))await recycle();
+      if (job === computingJob && $('statusText').textContent !== heading) show(heading);
       previous=scope;
       try{answer=await rpc('task-exec',{run,task});}
       catch(e){
@@ -151,9 +155,9 @@ async function compute() {
       }
     }
     if(job!==computingJob)return;
-    now='render_report';$('report-status').textContent='Generating report…';$('report-status').hidden=false;show('Generating report for '+sid+'… Preparing completed results.');paint();
+    generatingReport();
     if(answer.heap_bytes>(est.budget_mb*2**20*.8))await recycle();
-    await computed({result:answer.result,seconds:(performance.now()-t0)/1000});
+    await computed({result:answer.result});
   }catch(e){if(job===computingJob)fail('The assessment could not continue: '+e.message+'. Completed checkpoints remain on this device.');}
 }
 
@@ -165,50 +169,50 @@ function recycle(){worker.terminate();return new Promise((resolve,reject)=>{read
 
 function stage(r) {
   if (r.state === 'started') now = r.stage;
-  if (r.state === 'done' || r.state === 'failed'||r.state==='not_assessed') { done.add(r.stage); if (now === r.stage) now = null; block = 0; }
-  paint();
+  if (r.state === 'done' || r.state === 'failed'||r.state==='not_assessed') { done.add(r.stage); if (now === r.stage) now = null; }
 }
 
-function progress() {
-  let p = 0;
-  for (const [k, , w] of STAGES) if (done.has(k)) p += w;
-  if (now) { const w = (STAGES.find(s => s[0] === now) || [0, 0, 0])[2]; p += w * (now === 'redundancy' ? block : 0.3); }
-  return Math.min(p / TOTAL, 0.99);
-}
-
-function paint() {
-  if ($('progress').hidden) return;
-  if (finished !== null) {        // the run is over: full bar, the time it took, every step ticked
-    $('barFill').style.width = '100%';
-    $('timing').textContent = `100% · finished in ${fmt(finished)} · ${STAGES.length} calculation steps finished · ${done.has('render_report')?'report ready':'generating report…'}`;
-  } else {
-    const p = progress(), el = (performance.now() - t0) / 1000;
-    const left = p > 0.15 ? el / p * (1 - p) : Math.max((est?.seconds_mid || 60) - el, 0);
-    $('barFill').style.width = (100 * p).toFixed(1) + '%';
-    $('timing').textContent = `${Math.round(100 * p)}% · ${fmt(el)} elapsed · about ${fmt(left)} left`;
+// Count processed tasks, including checks recorded as not assessed. No credit for partial work.
+function showProgress(processed, label) {
+  const bar = $('stepBar');
+  bar.hidden = !totalSteps;
+  const current = totalSteps && processed < totalSteps ? `Step ${processed + 1} of ${totalSteps} · ` : '';
+  $('timing').textContent = current + label;
+  $('barFill').style.width = (totalSteps ? 100 * processed / totalSteps : 0) + '%';
+  if (totalSteps) {
+    bar.setAttribute('aria-valuemax', totalSteps);
+    bar.setAttribute('aria-valuenow', processed);
+    bar.setAttribute('aria-valuetext', $('timing').textContent);
   }
-  for (const li of $('stages').children) li.className = done.has(li.dataset.k) ? 'done' : li.dataset.k === now ? 'now' : '';
+}
+
+function generatingReport() {
+  now = 'render_report'; done.delete(now);
+  // The top bar is needed only for updates inside an already open report.
+  $('report-status').textContent = 'Generating report…';
+  $('report-status').hidden = !document.body.classList.contains('report-ready');
+  show('Assessment for ' + sid);
+  showProgress(Math.max(0, totalSteps - 1), 'Generating report…');
 }
 
 async function computed(m) {
-  clearInterval(tick); try { await wake?.release(); } catch (e) {}
-  now = null;
-  done = new Set(STAGES.map(s => s[0])); finished = m.seconds; paint();
+  try { await wake?.release(); } catch (e) {}
+  finished = true;
   const left = (m.result.not_assessed || []).length;
-  show(`${sid} assessment finished in ${fmt(m.seconds)} on this device.` + (left ? ` ${left} ${left===1?'matrix is':'matrices are'} listed as not assessed; successful results are retained.` : ''), left ? 'warn' : '');
+  if (left) show(`${left} ${left===1?'matrix is':'matrices are'} listed as not assessed. Successful results are retained.`, 'warn');
   $('cancel').hidden = true; $('go').disabled = true;
   await route('/workflow/run', {});
 }
 
 function cancel() {
-  worker.terminate(); clearInterval(tick); for (const p of pending.values()) p.reject(Error('cancelled')); pending.clear();
+  worker.terminate(); for (const p of pending.values()) p.reject(Error('cancelled')); pending.clear();
   show('Cancelled. Temporary checkpoints can be cleared by starting another study or clearing this site’s browser data.'); $('cancel').hidden = true; $('progress').hidden = true; $('startCalc').hidden = true; job = null;usedStudy=false;
   startWorker();
 }
 
 function fail(text, details) {
   $('report-status').textContent=text;$('report-status').hidden=false;
-  clearInterval(tick); $('cancel').hidden = true; $('go').disabled = false;
+  $('progress').hidden = true; $('cancel').hidden = true; $('go').disabled = false;
   show(text, 'bad');
   if (details) { const d = document.createElement('details'); d.innerHTML = '<summary class="muted">Technical details</summary><pre style="white-space:pre-wrap;font-size:.75rem"></pre>';
     d.querySelector('pre').textContent = details; $('statusText').appendChild(d); }
@@ -246,10 +250,10 @@ async function route(path, fields) {
     if(path==='/'&&!fields.study_id){document.body.classList.remove('report-ready','assessment-active');$('report').hidden=true;$('status').hidden=true;$('sid').focus();return;}
     if (path === '/' && fields.study_id && fields.study_id.toUpperCase() !== sid) { $('sid').value = fields.study_id; return begin(fields.study_id.toUpperCase()); }
     if (path === '/workflow/run' || path === '/') {
-      now='render_report';done.delete('render_report');$('report-status').textContent='Generating report…';$('report-status').hidden=false;show('Generating report for '+sid+'… All calculation steps are complete.');paint();
+      generatingReport();
       const r = await render('page', fields);
       if(job!==routingJob)return;
-      if (!r.ok) {$('go').disabled=false;$('report-status').textContent='Report generation failed; please try again.';return show('The page could not be built: ' + (r.error || 'unknown error').split('\n').filter(x => x.trim()).pop(), 'bad');}
+      if (!r.ok) {$('progress').hidden=true;$('report-status').hidden=false;$('go').disabled=false;$('report-status').textContent='Report generation failed; please try again.';return show('The page could not be built: ' + (r.error || 'unknown error').split('\n').filter(x => x.trim()).pop(), 'bad');}
       const html = new TextDecoder().decode(bytesOf(r.data_b64));
       if(reportWait){reportWait.resolve();reportWait=null;}
       const token='report-'+(++reportSequence),frame=$('report');
@@ -257,7 +261,7 @@ async function route(path, fields) {
       const readiness='<script>document.addEventListener("DOMContentLoaded",()=>parent.postMessage({merit:"report-ready",token:'+JSON.stringify(token)+'},"*"));<'+ '/script>';
       frame.classList.add('loading');frame.hidden=false;frame.srcdoc=bridge(notice(html)).replace('</head>',readiness+'</head>');
       await ready;if(job!==routingJob||token!=='report-'+reportSequence)return;
-      frame.classList.remove('loading');done.add('render_report');now=null;$('report-status').hidden=true;$('go').disabled=false;paint();show(sid+' report ready.');
+      frame.classList.remove('loading');done.add('render_report');now=null;$('report-status').hidden=true;$('go').disabled=false;showProgress(totalSteps, 'Report ready');show(sid+' report ready.');
       document.body.classList.add('report-ready');window.scrollTo(0,0);
       return;
     }
@@ -280,7 +284,7 @@ async function route(path, fields) {
       return show(`${r.filename} downloaded (built from the current settings on this device).`);
     }
     show('This part of the report needs the MERIT-ML server and is not available in the browser version: ' + path, 'warn');
-  } catch (e) { if(job===routingJob){$('go').disabled=false;$('report-status').textContent='Report/request failed: '+e.message;$('report-status').hidden=false;show('The request could not be completed: ' + e.message, 'bad');} }
+  } catch (e) { if(job===routingJob){$('progress').hidden=true;$('go').disabled=false;$('report-status').textContent='Report/request failed: '+e.message;$('report-status').hidden=false;show('The request could not be completed: ' + e.message, 'bad');} }
 }
 
 // Injected first into the report page: forms, requested submissions, server links and the two fetch endpoints go to the page above.
@@ -324,10 +328,10 @@ window.addEventListener('message', async e => { if(e.source!==$('report').conten
 
 $('clear-study-storage')?.addEventListener('click',async()=>{
   if(!confirm('Delete all study data and saved assessment checkpoints stored by MERIT-ML in this browser? Downloaded JSON or ZIP files on your computer are not affected.'))return;
-  worker?.terminate();clearInterval(tick);for(const p of pending.values())p.reject(Error('Stored study data cleared'));pending.clear();
+  worker?.terminate();for(const p of pending.values())p.reject(Error('Stored study data cleared'));pending.clear();
   try{
     await new Promise((resolve,reject)=>{const r=indexedDB.deleteDatabase('merit-live-checkpoints-v2');r.onsuccess=resolve;r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Close other MERIT-ML assessment tabs and try again.'));});
-    job=null;run=null;sid=null;usedStudy=false;finished=null;est=null;autoStarted=true;
+    job=null;run=null;sid=null;usedStudy=false;finished=false;est=null;autoStarted=true;
     $('report').srcdoc='';$('report').hidden=true;document.body.classList.remove('report-ready','assessment-active');
     $('progress').hidden=true;$('estimate').hidden=true;show('Stored study data deleted.');startWorker();
   }catch(e){show('Study data could not be cleared: '+e.message,'warn');$('go').disabled=true;}
